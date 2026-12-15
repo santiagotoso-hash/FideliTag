@@ -136,3 +136,7 @@ Variáveis de ambiente (Vercel e `.env.local`): `WHATSAPP_CHAVE` (32 bytes em ba
 ## Superadmin dentro do painel do restaurante
 
 Em `/admin` → restaurante, o botão **Entrar no painel do dono** abre o painel daquele restaurante com as mesmas permissões do dono (para ajudar na configuração). Uma faixa roxa avisa que é uma visita, com o botão **Voltar ao admin**. O registro fica em `admin_visitas` (só 1 restaurante por vez; apagado ao voltar ou sair) e o RLS passa a valer para ele como para o dono: só enxerga aquele restaurante. Migration: `20261219000000_admin_visita.sql`.
+
+## Restaurante de demonstração
+
+`node --env-file=<arquivo com SUPABASE_URL e SUPABASE_SECRET_KEY> scripts/criar-demo.mjs` cria o restaurante fictício **Cantina Sol & Brasa** (`/e/cantina-sol-e-brasa`): capa e logomarca (em `scripts/demo/`), cardápio completo, 8 mesas e balcão, um supervisor (`supervisor@solebrasa.test`, senha gerada e mostrada uma vez) e 12 clientes com visitas e carimbos. Não altera nada que já exista (para se o endereço estiver em uso). Para remover: apague o restaurante em /admin ou pelo banco.

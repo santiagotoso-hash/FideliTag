@@ -8,6 +8,7 @@ const ITENS = [
   ["/admin", "Restaurantes"],
   ["/admin/novo", "Novo restaurante"],
   ["/admin/administradores", "Administradores"],
+  ["/admin/conta", "Minha senha"],
 ];
 
 export default function Menu({ email }: { email: string }) {

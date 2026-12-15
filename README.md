@@ -75,7 +75,7 @@ Em `/admin`, só para a equipe da LitoCode (tabela `superadmins`; donos de bar n
   (senha provisória mostrada uma única vez) e as tags de mesa e balcão.
 - **Página do restaurante:** renomear, desativar/reativar (sai do ar sem apagar nada), acessos ao painel (criar, nova senha, remover; vários por
   restaurante, para dono e supervisores) e tags (criar as que faltam, link para gravar, QR code, UID).
-- **Administradores:** quem mais tem acesso ao `/admin`.
+- **Administradores:** quem mais tem acesso ao `/admin` (criar, nova senha, remover). A própria senha se troca em **Minha senha** (`/admin/conta`).
 
 O primeiro admin nasce por script (depois, os outros se criam na própria tela):
 

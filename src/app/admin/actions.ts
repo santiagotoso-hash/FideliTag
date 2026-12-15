@@ -7,6 +7,7 @@ import { emailValido, gerarSenha, lerNovoRestaurante, lerUid } from "@/lib/admin
 import { sessaoDoDono } from "@/lib/auth";
 import { db } from "@/lib/supabase";
 import type { Retorno } from "../painel/actions";
+import { trocarSenha } from "../painel/senha-actions";
 
 /** `senha` só existe na resposta que a cria: ela não fica guardada em lugar nenhum. */
 export type Credencial = { erro?: string; ok?: string; email?: string; senha?: string; slug?: string } | null;
@@ -34,6 +35,12 @@ export async function entrarAdmin(_anterior: Retorno, form: FormData): Promise<R
     return { erro: "E-mail ou senha incorretos." };
   }
   redirect("/admin");
+}
+
+/** Troca a senha de quem está logado. Pede a senha atual e derruba as outras sessões (ver trocarSenha). */
+export async function trocarSenhaAdmin(anterior: Retorno, form: FormData): Promise<Retorno> {
+  await exigirSuperadmin();
+  return trocarSenha(anterior, form);
 }
 
 export async function sairDoAdmin() {
@@ -217,6 +224,21 @@ export async function criarAdmin(_anterior: Credencial, form: FormData): Promise
   }
   atualizarTela();
   return { ok: "Administrador criado.", email, senha: login.senha };
+}
+
+/** Senha nova para OUTRO administrador (a própria se troca em /admin/conta, com a senha atual). */
+export async function redefinirAdmin(userId: string): Promise<Credencial> {
+  const { userId: euMesmo } = await exigirSuperadmin();
+  if (!UUID.test(userId) || userId === euMesmo) return falhou;
+  const { data: linha } = await db().from("superadmins").select("user_id").eq("user_id", userId).maybeSingle();
+  if (!linha) return falhou;
+  const senha = gerarSenha();
+  const { data, error } = await db().auth.admin.updateUserById(userId, { password: senha });
+  if (error) {
+    console.error("redefinirAdmin:", error.code, error.message);
+    return falhou;
+  }
+  return { ok: "Senha nova criada.", email: data.user.email ?? "", senha };
 }
 
 export async function removerAdmin(userId: string): Promise<Retorno> {

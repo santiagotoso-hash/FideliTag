@@ -93,6 +93,7 @@ export default async function Clientes({ searchParams }: Props) {
               <th>Aniversário</th>
               <th>Promoções</th>
               <th className="num">Visitas</th>
+              <th className="num">Carimbos</th>
               <th>Última visita</th>
             </tr>
           </thead>
@@ -113,13 +114,14 @@ export default async function Clientes({ searchParams }: Props) {
                 <td>{aniversario(c) || "—"}</td>
                 <td>{c.aceita_promocoes ? "Sim" : "Não"}</td>
                 <td className="num">{c.visitas}</td>
+                <td className="num">{c.carimbos_total}</td>
                 <td>{data(c.ultima_visita) || "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="suave">Visita = dia em que o cliente encostou o celular (ou leu o QR code) já reconhecido.</p>
+      <p className="suave">Visita = dia em que o cliente encostou o celular (ou leu o QR code) já reconhecido. Carimbos = total já recebido (inclui os de cartelas já resgatadas).</p>
       <div className="linha">
         {pagina > 1 && (
           <Link className="acao" href={link(pagina - 1)}>

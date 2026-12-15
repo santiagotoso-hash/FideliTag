@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Formulario from "@/components/painel/Formulario";
 import PedidosAoVivo from "@/components/PedidosAoVivo";
@@ -55,6 +56,7 @@ export default async function Garcom({ params }: Props) {
     <div className="painel">
       <header className="barra">
         <h1>{garcom.nome}</h1>
+        <Link href={`/garcom/${slug}/qrcodes`}>QR codes</Link>
         <form action={sairGarcom}>
           <input type="hidden" name="slug" value={slug} />
           <button>Sair</button>

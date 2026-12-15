@@ -54,3 +54,29 @@ test("novo restaurante recusa dados ruins", () => {
   assert.ok("erro" in lerNovoRestaurante({ ...base, mesas: "2.5" }));
   assert.ok("dados" in lerNovoRestaurante(base));
 });
+
+import { itensDeQr, nomeDeArquivo } from "../src/lib/qr.ts";
+
+test("QR: página primeiro, depois balcão e mesas em ordem numérica", () => {
+  const tags = [
+    { tipo: "mesa", mesa_numero: 10, codigo_curto: "aaaa1010" },
+    { tipo: "mesa", mesa_numero: 2, codigo_curto: "bbbb0002" },
+    { tipo: "balcao", mesa_numero: null, codigo_curto: "cccc0000" },
+  ];
+  const r = itensDeQr("https://x.app", "bar-do-ze", "Bar do Zé", tags);
+  assert.deepEqual(r.map((i) => i.titulo), ["Página do restaurante", "Balcão", "Mesa 2", "Mesa 10"]);
+  assert.equal(r[0].link, "https://x.app/e/bar-do-ze");
+  assert.equal(r[0].legenda, "Bar do Zé");
+  assert.equal(r[3].link, "https://x.app/t/aaaa1010");
+});
+
+test("QR: nunca inclui chaveiro nem UID", () => {
+  const r = itensDeQr("https://x.app", "s", "S", [{ tipo: "carimbo", mesa_numero: null, codigo_curto: "zzzzzzzz" }]);
+  assert.deepEqual(r.map((i) => i.titulo), ["Página do restaurante"]);
+});
+
+test("QR: nome de arquivo seguro", () => {
+  assert.equal(nomeDeArquivo("Mesa 7"), "mesa-7");
+  assert.equal(nomeDeArquivo("Página do restaurante"), "pagina-do-restaurante");
+  assert.equal(nomeDeArquivo("!!!"), "qr");
+});

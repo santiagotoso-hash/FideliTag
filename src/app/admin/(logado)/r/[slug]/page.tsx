@@ -1,11 +1,12 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import QRCode from "qrcode";
 import Acessos from "@/components/admin/Acessos";
 import Restaurante from "@/components/admin/Restaurante";
 import Tags from "@/components/admin/Tags";
+import QrCodes from "@/components/QrCodes";
 import { emailsDe, exigirSuperadmin } from "@/lib/admin";
 import { linkParaGravar } from "@/lib/admin-regras";
+import { itensDeQr } from "@/lib/qr";
 import { db } from "@/lib/supabase";
 
 export default async function PaginaDoRestaurante({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,20 +34,13 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
   const host = cabecalho.get("x-forwarded-host") ?? cabecalho.get("host");
   const origem = `${cabecalho.get("x-forwarded-proto") ?? "https"}://${host}`;
 
-  const tagsComLink = await Promise.all(
-    tags.data.map(async (t) => {
-      const link = `${origem}/t/${t.codigo_curto}`;
-      return {
-        id: t.id,
-        tipo: t.tipo as "mesa" | "balcao",
-        mesa: t.mesa_numero,
-        uid: t.uid,
-        link,
-        gravar: linkParaGravar(origem, t.codigo_curto),
-        qr: await QRCode.toString(link, { type: "svg", margin: 2 }),
-      };
-    }),
-  );
+  const tagsComLink = tags.data.map((t) => ({
+    id: t.id,
+    tipo: t.tipo as "mesa" | "balcao",
+    mesa: t.mesa_numero,
+    uid: t.uid,
+    gravar: linkParaGravar(origem, t.codigo_curto),
+  }));
 
   return (
     <>
@@ -62,6 +56,7 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
       <Restaurante id={bar.id} nome={bar.nome} ativo={bar.ativo} />
       <Acessos estabelecimentoId={bar.id} logins={donos.data.map((d) => ({ id: d.user_id, ...emails.get(d.user_id)! }))} />
       <Tags estabelecimentoId={bar.id} tags={tagsComLink} />
+      <QrCodes itens={itensDeQr(origem, bar.slug, bar.nome, tags.data)} arquivo={`qr-${bar.slug}`} />
     </>
   );
 }

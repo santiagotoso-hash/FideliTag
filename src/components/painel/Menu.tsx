@@ -9,6 +9,7 @@ const ITENS = [
   ["/painel/clientes", "Clientes"],
   ["/painel/carimbos", "Carimbos"],
   ["/painel/equipe", "Equipe"],
+  ["/painel/qrcodes", "QR codes"],
   ["/painel/cardapio", "Cardápio e fidelidade"],
   ["/painel/ajustes", "Ajustes"],
 ];

@@ -3,7 +3,7 @@
 import { criarMesas, salvarUid } from "@/app/admin/actions";
 import { Mensagem, useAcao } from "./Uso";
 
-type Tag = { id: string; tipo: "mesa" | "balcao"; mesa: number | null; link: string; gravar: string; uid: string | null; qr: string };
+type Tag = { id: string; tipo: "mesa" | "balcao"; mesa: number | null; gravar: string; uid: string | null };
 
 function LinhaTag({ t }: { t: Tag }) {
   const { retorno, aoEnviar, enviando } = useAcao(salvarUid, null);
@@ -13,11 +13,6 @@ function LinhaTag({ t }: { t: Tag }) {
         <b>{t.tipo === "balcao" ? "Balcão" : `Mesa ${t.mesa}`}</b>
         <span className="suave">Link para gravar na tag:</span>
         <code>{t.gravar}</code>
-        <details>
-          <summary>QR code (só abre a página, não vale carimbo)</summary>
-          <code>{t.link}</code>
-          <div className="qr" dangerouslySetInnerHTML={{ __html: t.qr }} />
-        </details>
       </div>
       <form className="linha" onSubmit={aoEnviar}>
         <input type="hidden" name="id" value={t.id} />

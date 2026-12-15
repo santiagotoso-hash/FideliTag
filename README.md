@@ -60,7 +60,7 @@ continuam no banco, e `src/lib/toque.ts` já lê os parâmetros); hoje a rota `/
 ## Painel do dono
 
 Em `/painel`: aniversariantes da semana, toques por local e horário, lista e exportação de clientes, promoção com imagem (envio um a um pelo WhatsApp),
-cardápio e fidelidade; em Ajustes, logomarca, foto, dados, links e senha. Não há cadastro público; a LitoCode cria cada acesso:
+cardápio e fidelidade, **QR codes das mesas, do balcão e da página** (baixar em PNG para imprimir ou SVG para gráfica; o garçom tem os mesmos em `/garcom/<slug>/qrcodes`); em Ajustes, logomarca, foto, dados, links e senha. Não há cadastro público; a LitoCode cria cada acesso:
 
 ```bash
 npm run criar-dono -- dono@bar.com boteco-ventania   # mostra a senha uma única vez

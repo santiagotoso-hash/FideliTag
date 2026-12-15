@@ -103,3 +103,6 @@
 .painel .senha .olho:hover{color:var(--ink)}
 .painel .senha .olho:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 .painel .senha .olho svg{width:22px;height:22px}
+
+/* QR codes */
+.painel .qrprev{width:min(100%,320px);margin-top:8px;background:#fff;border-radius:10px}

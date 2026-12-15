@@ -35,6 +35,26 @@ export default async function Clientes({ searchParams }: Props) {
   const clientes = (linhas ?? []) as LinhaCliente[];
   const total = count ?? 0;
 
+  // Cartela atual = carimbos depois do último resgate; cartelas preenchidas = resgates.
+  const ids = clientes.map((c) => c.id);
+  type Marca = { cliente_id: string; criado_em: string };
+  const [{ data: est }, carimbos, resgates] = await Promise.all([
+    banco.from("estabelecimentos").select("meta_fidelidade").maybeSingle(),
+    ids.length ? todas<Marca>((de, ate) => banco.from("carimbos").select("cliente_id, criado_em").in("cliente_id", ids).order("id").range(de, ate)) : [],
+    ids.length ? todas<Marca>((de, ate) => banco.from("resgates").select("cliente_id, criado_em").in("cliente_id", ids).order("id").range(de, ate)) : [],
+  ]);
+  const meta = est?.meta_fidelidade as number | undefined;
+  const ultimoResgate = new Map<string, number>();
+  const preenchidas = new Map<string, number>();
+  for (const r of resgates) {
+    preenchidas.set(r.cliente_id, (preenchidas.get(r.cliente_id) ?? 0) + 1);
+    ultimoResgate.set(r.cliente_id, Math.max(ultimoResgate.get(r.cliente_id) ?? 0, Date.parse(r.criado_em)));
+  }
+  const naCartela = new Map<string, number>();
+  for (const k of carimbos) {
+    if (Date.parse(k.criado_em) > (ultimoResgate.get(k.cliente_id) ?? 0)) naCartela.set(k.cliente_id, (naCartela.get(k.cliente_id) ?? 0) + 1);
+  }
+
   const promo_ = await banco.from("promocoes").select("id, mensagem, imagem_path").order("criado_em", { ascending: false }).limit(1).maybeSingle();
   if (promo_.error) throw promo_.error;
   const recente = promo_.data;
@@ -93,7 +113,8 @@ export default async function Clientes({ searchParams }: Props) {
               <th>Aniversário</th>
               <th>Promoções</th>
               <th className="num">Visitas</th>
-              <th className="num">Carimbos</th>
+              <th className="num">Cartela atual</th>
+              <th className="num">Cartelas preenchidas</th>
               <th>Última visita</th>
             </tr>
           </thead>
@@ -114,14 +135,18 @@ export default async function Clientes({ searchParams }: Props) {
                 <td>{aniversario(c) || "—"}</td>
                 <td>{c.aceita_promocoes ? "Sim" : "Não"}</td>
                 <td className="num">{c.visitas}</td>
-                <td className="num">{c.carimbos_total}</td>
+                <td className="num">
+                  {naCartela.get(c.id) ?? 0}
+                  {meta ? ` / ${meta}` : ""}
+                </td>
+                <td className="num">{preenchidas.get(c.id) ?? 0}</td>
                 <td>{data(c.ultima_visita) || "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="suave">Visita = dia em que o cliente encostou o celular (ou leu o QR code) já reconhecido. Carimbos = total já recebido (inclui os de cartelas já resgatadas).</p>
+      <p className="suave">Visita = dia em que o cliente encostou o celular (ou leu o QR code) já reconhecido. Cartela atual = carimbos desde o último prêmio resgatado; cartelas preenchidas = prêmios já resgatados.</p>
       <div className="linha">
         {pagina > 1 && (
           <Link className="acao" href={link(pagina - 1)}>

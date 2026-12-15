@@ -47,9 +47,9 @@ button,a.btn{font:inherit;color:inherit}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
 .tab{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
 .tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
-.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
 .item small{display:block;color:var(--soft);font-size:14px}
-.pr{font-weight:700;white-space:nowrap}
+.pr{font-weight:700;white-space:nowrap;flex:none;min-width:6.5em;text-align:right;font-variant-numeric:tabular-nums}
 .stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;background:var(--red);padding:18px;border-radius:16px;margin:6px 0 14px}
 .st{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.6);display:grid;place-items:center;color:#1a1414;font-weight:700}
 .st.ok{background:var(--yel);border:2px solid #fff;animation:pop .3s}

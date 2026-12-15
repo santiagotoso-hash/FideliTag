@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVP NFC para bares</title>
+<meta name="claude:search" content="Página-modelo para celular que abre quando o cliente encosta o telefone numa tag NFC na mesa de um bar ou restaurante. Abre com um cadastro de nome, WhatsApp e aniversário e depois mostra botões para cardápio, Instagram, avaliação no Google, cartão fidelidade com carimbos e WhatsApp já com o número da mesa. Visual de boteco em vermelho, branco e amarelo, com um bar fictício de exemplo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caloroso e direto, como um garçom de boteco que já sabe seu pedido
+   IDEA: a plaquinha de mesa de bar, um cartão impresso que você toca
+   PICTURE: fachada de boteco com toldo listrado e um chope grande no balcão
+   COLOUR and TYPE: vermelho boteco dominante, branco azulejo, amarelo mostarda de destaque; Archivo Black + Inter
+   LAYOUT: uma coluna de celular, botões grandes empilhados, folhas que sobem de baixo */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#121010);--card:light-dark(#ffffff,#1e1a19);--ink:light-dark(#1a1414,#f5efe9);--soft:light-dark(#6b5f5b,#b9aca6);--red:#d42a2f;--red2:#a81d22;--yel:#ffc53d;--line:light-dark(#e6dfd8,#332c2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg)}
+button,a.btn{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero{background:var(--red);color:#fff;padding:18px 18px 0;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mesa{background:var(--yel);color:#1a1414;font-weight:700;border-radius:999px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.sample{font-size:13px;opacity:.85}
+.hero h1{font-size:40px;margin:16px 0 4px}
+.hero p{margin:0 0 6px;opacity:.92}
+.scene{display:block;width:100%;height:auto;margin-top:10px}
+</style>
+<header class="hero">
+  <div class="top"><span class="sample">Exemplo · bar fictício</span><span class="mesa" id="mesa">Mesa 7</span></div>
+  <h1 id="nome">Boteco Ventania</h1>
+  <p id="slogan">Chope gelado e petisco de verdade desde 1998.</p>
+  <svg class="scene" viewBox="0 0 400 190" aria-hidden="true">
+    <defs>
+      <pattern id="lis" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="20" height="40" fill="#fff"/><rect x="20" width="20" height="40" fill="#f3d6d0"/></pattern>
+      <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd860"/><stop offset="1" stop-color="#e79a12"/></linearGradient>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d1b"/><stop offset="1" stop-color="#140e0d"/></linearGradient>
+    </defs>
+    <rect x="0" y="40" width="400" height="150" fill="url(#wall)"/>
+    <path d="M0 40 H400 V70 Q390 82 380 70 Q370 82 360 70 Q350 82 340 70 Q330 82 320 70 Q310 82 300 70 Q290 82 280 70 Q270 82 260 70 Q250 82 240 70 Q230 82 220 70 Q210 82 200 70 Q190 82 180 70 Q170 82 160 70 Q150 82 140 70 Q130 82 120 70 Q110 82 100 70 Q90 82 80 70 Q70 82 60 70 Q50 82 40 70 Q30 82 20 70 Q10 82 0 70Z" fill="url(#lis)"/>
+    <g fill="#ffc53d" opacity=".9"><circle cx="60" cy="100" r="5"/><circle cx="120" cy="96" r="5"/><circle cx="180" cy="102" r="5"/><circle cx="300" cy="98" r="5"/><circle cx="350" cy="104" r="5"/></g>
+    <path d="M30 92 Q90 112 150 96 T270 100 T380 100" stroke="#5a4440" stroke-width="1.5" fill="none"/>
+    <rect x="0" y="160" width="400" height="30" fill="#7a4a2a"/><rect x="0" y="160" width="400" height="5" fill="#a26a3f"/>
+    <g transform="translate(250 72)">
+      <rect x="0" y="16" width="58" height="76" rx="6" fill="url(#beer)"/>
+      <rect x="44" y="16" width="10" height="76" rx="4" fill="#fff" opacity=".25"/>
+      <path d="M-4 18 Q-6 0 12 2 Q18 -10 32 -2 Q48 -8 56 6 Q66 8 62 20 Z" fill="#fffaf0"/>
+      <path d="M58 32 h14 a10 10 0 0 1 10 10 v20 a10 10 0 0 1 -10 10 h-14" stroke="#ffe7a8" stroke-width="7" fill="none"/>
+      <g fill="#fff" opacity=".6"><circle cx="16" cy="50" r="2"/><circle cx="26" cy="66" r="1.6"/><circle cx="34" cy="40" r="1.8"/><circle cx="20" cy="78" r="1.4"/></g>
+    </g>
+    <g transform="translate(70 120)"><ellipse cx="30" cy="38" rx="34" ry="6" fill="#000" opacity=".3"/><path d="M0 22 Q30 48 60 22 Z" fill="#fff"/><g fill="#e0a43a"><circle cx="18" cy="20" r="8"/><circle cx="32" cy="16" r="9"/><circle cx="44" cy="21" r="7"/></g></g>
+  </svg>
+</header>
+
+<style>
+.acts{display:grid;gap:12px;padding:18px}
+.btn{display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;cursor:pointer;width:100%;text-align:left;box-shadow:0 2px 0 var(--line);transition:transform .12s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.ic svg{width:24px;height:24px}
+.btn b{display:block;font-size:17px}
+.btn small{display:block;color:var(--soft);font-size:14px}
+.btn .go{margin-left:auto;color:var(--soft)}
+.btn.main{background:var(--yel);border-color:#e6aa20;color:#1a1414}
+.btn.main small{color:#5b4610}
+</style>
+<div class="user" id="user" style="margin-top:18px"><span class="av" id="uAv">A</span><span>Olá, <b id="uNome">Ana</b></span><button id="uSair">Sair</button></div>
+<nav class="acts" aria-label="Ações">
+  <button class="btn main" id="bCard"><span class="ic" style="background:#1a1414"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span><b>Cardápio</b><small>Petiscos, pratos e bebidas</small></span><span class="go">›</span></button>
+  <button class="btn" id="bFid"><span class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="8" cy="12.5" r="1.6"/><circle cx="12" cy="12.5" r="1.6"/><circle cx="16" cy="12.5" r="1.6"/></svg></span><span><b>Fidelidade</b><small id="fidSub">0 de 10 carimbos</small></span><span class="go">›</span></button>
+  <a class="btn" id="bAval" target="_blank" rel="noopener"><span class="ic" style="background:#1f7ae0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg></span><span><b>Avalie a gente no Google</b><small>Leva 30 segundos</small></span><span class="go">›</span></a>
+  <a class="btn" id="bZap" target="_blank" rel="noopener"><span class="ic" style="background:#1fa855"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2c.1.2.1.4 0 .6l-.4.6c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 .9c.3.1.5.2.5.4.1.1.1.7-.1 1.3z"/></svg></span><span><b>Chamar no WhatsApp</b><small id="zapSub">Garçom, conta ou reserva</small></span><span class="go">›</span></a>
+  <a class="btn" id="bInsta" target="_blank" rel="noopener"><span class="ic" style="background:linear-gradient(135deg,#f9a63a,#e1306c 55%,#833ab4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><span><b>Siga no Instagram</b><small id="instaSub">@botecoventania</small></span><span class="go">›</span></a>
+</nav>
+
+<style>
+.foot{padding:6px 18px 30px;text-align:center;color:var(--soft);font-size:13px}
+.sheet{position:fixed;inset:0;z-index:9;display:none}
+.sheet.on{display:block}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.panel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);max-height:88vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px 28px;animation:up .25s ease-out}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.ph h2{font-size:28px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:20px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.tab{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.item small{display:block;color:var(--soft);font-size:14px}
+.pr{font-weight:700;white-space:nowrap}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;background:var(--red);padding:18px;border-radius:16px;margin:6px 0 14px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.6);display:grid;place-items:center;color:#1a1414;font-weight:700}
+.st.ok{background:var(--yel);border:2px solid #fff;animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.2)}}
+.st:last-child{border-style:solid;border-color:var(--yel)}
+.big{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;font-size:16px}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+.prize{background:var(--yel);color:#1a1414;border-radius:14px;padding:14px;margin-bottom:12px;font-weight:600}
+</style>
+<footer class="foot">Toque NFC por <b>LitoCode</b></footer>
+
+<style>
+.user{display:none;align-items:center;gap:10px;margin:0 18px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.user.on{display:flex}
+.av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}
+.user button{margin-left:auto;background:none;border:0;color:var(--soft);cursor:pointer;min-height:44px;padding:0 6px;text-decoration:underline}
+.gate{position:fixed;inset:0;z-index:8;background:var(--red);color:#fff;display:none;overflow:auto}
+.gate.on{display:block}
+.gbox{max-width:420px;margin:0 auto;padding:28px 22px 40px;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.gbox h1{font-size:44px;margin:18px 0 10px}
+.gbox p{margin:0 0 22px;font-size:17px;opacity:.95}
+.perks{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px}
+.perks li{display:flex;gap:10px;align-items:center;font-weight:500}
+.perks li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--yel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%231a1414' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/14px no-repeat}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;border-radius:14px;border:0;background:#fff;color:#1f1f1f;font:600 17px Inter,sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.gbtn svg{width:22px;height:22px}
+.skip{display:block;margin:14px auto 0;background:none;border:0;color:#fff;font:500 16px Inter,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
+.gate .note{color:#fff;opacity:.8;text-align:center}
+.frm{display:grid;gap:6px}
+.frm label{font-weight:600;font-size:15px;margin-top:6px}
+.frm input:not([type=checkbox]),.frm select{width:100%;min-height:50px;border-radius:12px;border:2px solid transparent;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#1a1414}
+.frm input:focus,.frm select:focus{border-color:var(--yel);outline:none}
+.frm .bad{border-color:#ffe066;background:#fff6d6}
+.bday{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
+.chk{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px!important;margin:10px 0 4px;cursor:pointer}
+.chk input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--yel)}
+.err{min-height:20px;margin:0!important;font-size:14px!important;font-weight:600;color:var(--yel)}
+</style>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gNome"><div class="gbox">
+  <div><span class="mesa" id="gMesa">Mesa 7</span></div>
+  <h1 id="gNome">Boteco Ventania</h1>
+  <p>Faça seu cadastro uma vez e ganhe benefícios na casa.</p>
+  <ul class="perks"><li>Carimbo no cartão fidelidade a cada visita</li><li>Prêmio na décima visita</li><li>Mimo no seu aniversário</li></ul>
+  <form class="frm" id="frm" novalidate>
+    <label for="fNome">Seu nome</label>
+    <input id="fNome" autocomplete="name" placeholder="Como você gosta de ser chamado">
+    <label for="fZap">WhatsApp</label>
+    <input id="fZap" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(11) 99999-9999">
+    <label for="fDia">Aniversário</label>
+    <div class="bday"><select id="fDia" aria-label="Dia"></select><select id="fMes" aria-label="Mês"></select></div>
+    <label class="chk"><input type="checkbox" id="fOk"><span>Aceito receber promoções e novidades do <b id="fBar">bar</b> pelo WhatsApp. Posso cancelar quando quiser.</span></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <button class="gbtn" type="submit">Entrar e ganhar carimbos</button>
+  </form>
+  <button class="skip" id="gSkip">Só ver o cardápio</button>
+  <p class="note">Seus dados ficam só com o bar, para a fidelidade e, se você autorizar, para promoções. Veja a política de privacidade.</p>
+</div></div>
+
+<div class="sheet" id="sCard" role="dialog" aria-modal="true" aria-labelledby="tCard"><div class="shade" data-close></div><div class="panel">
+  <div class="ph"><h2 id="tCard">Cardápio</h2><button class="x" data-close aria-label="Fechar">✕</button></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="itens"></div>
+  <p class="note">Itens e preços de exemplo.</p>
+</div></div>
+
+<div class="sheet" id="sFid" role="dialog" aria-modal="true" aria-labelledby="tFid"><div class="shade" data-close></div><div class="panel">
+  <div class="ph"><h2 id="tFid">Cartão fidelidade</h2><button class="x" data-close aria-label="Fechar">✕</button></div>
+  <p id="fidTxt" style="margin:0 0 8px"></p>
+  <div id="prize"></div>
+  <div class="stamps" id="stamps"></div>
+  <button class="big" id="carimbo">Simular toque no balcão</button>
+  <p class="note">Demonstração: os carimbos ficam só neste celular. Na versão real, a tag do balcão manda o UID e o contador da NTAG213 e o servidor valida um carimbo por visita.</p>
+</div></div>
+
+</div>
+<script>
+{
+// ====== CONFIGURAÇÃO DO CLIENTE: troque só este bloco ======
+const C={
+  nome:"Boteco Ventania",
+  slogan:"Chope gelado e petisco de verdade desde 1998.",
+  instagram:"botecoventania",
+  whatsapp:"5511999999999",
+  avaliacao:"https://search.google.com/local/writereview?placeid=COLOQUE_O_PLACE_ID",
+  meta:10, premio:"um chope 300 ml por nossa conta",
+  cardapio:[
+    {cat:"Petiscos",itens:[["Bolinho de bacalhau","6 unidades",38],["Torresmo de rolo","Com limão e molho da casa",34],["Pastel de queijo","8 unidades",29],["Batata frita","Porção grande",27]]},
+    {cat:"Pratos",itens:[["Picanha na chapa","Arroz, farofa e vinagrete · serve 2",119],["Parmegiana de frango","Arroz e fritas",58],["Feijoada","Só aos sábados",62]]},
+    {cat:"Chope",itens:[["Chope pilsen","300 ml",12],["Chope pilsen","500 ml",18],["Chope escuro","300 ml",14]]},
+    {cat:"Sem álcool",itens:[["Refrigerante","Lata",7],["Suco natural","Laranja, limão ou abacaxi",11],["Água","Com ou sem gás",5]]}
+  ]
+};
+// ===========================================================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>"R$ "+v.toFixed(2).replace(".",",");
+const m=(location.hash.match(/mesa-(\d+)/)||[])[1]||"7";
+$("mesa").textContent="Mesa "+m;
+$("nome").textContent=C.nome;$("slogan").textContent=C.slogan;
+$("instaSub").textContent="@"+C.instagram;
+$("bInsta").href="https://instagram.com/"+C.instagram;
+$("bAval").href=C.avaliacao;
+$("bZap").href="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent("Olá! Estou na mesa "+m+" do "+C.nome+".");
+$("zapSub").textContent="Mensagem já sai com a mesa "+m;
+
+const open=id=>{$(id).classList.add("on");$(id).querySelector(".x").focus()};
+const close=()=>document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on"));
+document.querySelectorAll("[data-close]").forEach(e=>e.addEventListener("click",close));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+
+let cat=0;
+const drawMenu=()=>{
+  $("tabs").innerHTML=C.cardapio.map((c,i)=>`<button class="tab" role="tab" aria-selected="${i===cat}" data-i="${i}">${esc(c.cat)}</button>`).join("");
+  $("itens").innerHTML=C.cardapio[cat].itens.map(([n,d,p])=>`<div class="item"><div><b>${esc(n)}</b><small>${esc(d)}</small></div><span class="pr">${brl(p)}</span></div>`).join("");
+};
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){cat=+b.dataset.i;drawMenu()}});
+$("bCard").addEventListener("click",()=>{drawMenu();open("sCard")});
+
+const KEY="fid-"+C.instagram;
+let n=0;try{n=+localStorage.getItem(KEY)||0}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,n)}catch(e){}};
+const drawFid=()=>{
+  $("fidSub").textContent=n+" de "+C.meta+" carimbos";
+  $("stamps").innerHTML=Array.from({length:C.meta},(_,i)=>`<span class="st${i<n?" ok":""}">${i<n?"✓":(i===C.meta-1?"★":"")}</span>`).join("");
+  const done=n>=C.meta;
+  $("fidTxt").textContent=done?"Cartão completo!":"Faltam "+(C.meta-n)+" visitas para ganhar "+C.premio+".";
+  $("prize").innerHTML=done?`<div class="prize">Mostre esta tela ao garçom e ganhe ${esc(C.premio)}.</div>`:"";
+  $("carimbo").textContent=done?"Começar cartão novo":"Simular toque no balcão";
+};
+$("carimbo").addEventListener("click",()=>{n=n>=C.meta?0:n+1;save();drawFid()});
+$("bFid").addEventListener("click",()=>{if(!user){$("gate").classList.add("on");return}drawFid();open("sFid")});
+drawFid();
+
+// ====== CADASTRO (demonstração: guarda só neste celular; na versão real envia ao servidor) ======
+let user=null;try{user=JSON.parse(localStorage.getItem("user-"+KEY))}catch(e){}
+$("gMesa").textContent="Mesa "+m;$("gNome").textContent=C.nome;$("fBar").textContent=C.nome;
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+$("fDia").innerHTML='<option value="">Dia</option>'+Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join("");
+$("fMes").innerHTML='<option value="">Mês</option>'+MESES.map((x,i)=>`<option value="${i+1}">${x}</option>`).join("");
+$("fZap").addEventListener("input",e=>{
+  const d=e.target.value.replace(/\D/g,"").slice(0,11);
+  e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d;
+});
+const drawUser=()=>{
+  $("user").classList.toggle("on",!!user);
+  if(user){$("uNome").textContent=user.nome.split(" ")[0];$("uAv").textContent=user.nome[0].toUpperCase()}
+};
+$("frm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const nome=$("fNome").value.trim(),zap=$("fZap").value.replace(/\D/g,"");
+  $("fNome").classList.toggle("bad",nome.length<2);
+  $("fZap").classList.toggle("bad",zap.length<10);
+  if(nome.length<2){$("fErr").textContent="Digite seu nome.";$("fNome").focus();return}
+  if(zap.length<10){$("fErr").textContent="Confira o WhatsApp com DDD.";$("fZap").focus();return}
+  $("fErr").textContent="";
+  user={nome,whatsapp:"55"+zap,aniversario:$("fDia").value&&$("fMes").value?$("fDia").value+"/"+$("fMes").value:"",promocoes:$("fOk").checked,mesa:m,cadastro:new Date().toLocaleString("pt-BR")};
+  try{localStorage.setItem("user-"+KEY,JSON.stringify(user))}catch(err){}
+  $("gate").classList.remove("on");drawUser();
+});
+$("gSkip").addEventListener("click",()=>{$("gate").classList.remove("on")});
+$("uSair").addEventListener("click",()=>{user=null;try{localStorage.removeItem("user-"+KEY)}catch(e){}drawUser();$("gate").classList.add("on")});
+drawUser();
+if(!user)$("gate").classList.add("on");
+}
+</script>
+</body>
+</html>

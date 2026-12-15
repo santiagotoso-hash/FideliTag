@@ -1,0 +1,25 @@
+type Props = { carimbos: number; meta: number; premio: string; codigo?: string | null };
+
+/** Cartão de carimbos. Com o cartão completo, mostra o código que o garçom confere. */
+export default function Fidelidade({ carimbos, meta, premio, codigo }: Props) {
+  const completo = carimbos >= meta;
+  return (
+    <>
+      <p style={{ margin: "0 0 8px" }}>
+        {completo ? "Cartão completo!" : `Faltam ${meta - carimbos} visitas para ganhar ${premio}.`}
+      </p>
+      {completo && (
+        <div className="prize">
+          Mostre esta tela ao garçom e ganhe {premio}.{codigo && <span className="codigo">{codigo}</span>}
+        </div>
+      )}
+      <div className="stamps">
+        {Array.from({ length: meta }, (_, i) => (
+          <span key={i} className={i < carimbos ? "st ok" : "st"}>
+            {i < carimbos ? "✓" : i === meta - 1 ? "★" : ""}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}

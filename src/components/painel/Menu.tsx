@@ -1,0 +1,34 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { sairDoPainel } from "@/app/painel/actions";
+
+const ITENS = [
+  ["/painel", "Visão geral"],
+  ["/painel/clientes", "Clientes"],
+  ["/painel/carimbos", "Carimbos"],
+  ["/painel/equipe", "Equipe"],
+  ["/painel/cardapio", "Cardápio e fidelidade"],
+  ["/painel/ajustes", "Ajustes"],
+];
+
+export default function Menu({ nome, slug }: { nome: string; slug: string }) {
+  const atual = usePathname();
+  return (
+    <header className="barra">
+      <h1>{nome}</h1>
+      {ITENS.map(([href, texto]) => (
+        <Link key={href} href={href} aria-current={atual === href ? "page" : undefined}>
+          {texto}
+        </Link>
+      ))}
+      <a href={`/e/${slug}`} target="_blank">
+        Ver página
+      </a>
+      <form action={sairDoPainel}>
+        <button>Sair</button>
+      </form>
+    </header>
+  );
+}

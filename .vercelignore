@@ -1,0 +1,8 @@
+# nunca enviar para a hospedagem
+.env*
+/SENHA
+/SENHA-DONO.txt
+/mvp-nfc-mesa.html
+/PROJETO.md
+/supabase
+/tests

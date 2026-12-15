@@ -1,0 +1,97 @@
+# Painel Gastronômico
+
+Produto da LitoCode.
+
+Next.js + Supabase. Briefing em [PROJETO.md](PROJETO.md); o protótipo original continua em `mvp-nfc-mesa.html`.
+
+## Rodar localmente
+
+Precisa de Node 24 e Docker Desktop aberto.
+
+```bash
+npm install
+npm run db:start          # primeira vez baixa as imagens; aplica migração e seed
+cp .env.example .env.local
+npx supabase status       # copie "Secret key" e "Publishable key" para o .env.local
+npm run dev
+```
+
+Toques de exemplo (aumente o contador `c` a cada teste; são 6 dígitos hexadecimais):
+
+- Mesa 7: <http://localhost:3000/t/mesa0007?u=04A1B2C3D4E5F7&c=000001>
+- Balcão: <http://localhost:3000/t/balcao01?u=04A1B2C3D4E5F0&c=000001>
+- Chaveiro do garçom: <http://localhost:3000/c/boteco-ventania/G01> (garçom em `/garcom/boteco-ventania`, PIN 1234)
+- QR code (sem UID e contador): <http://localhost:3000/t/mesa0007>
+
+`npm run db:reset` zera o banco. `npm test` e `npm run typecheck` conferem o código.
+
+## Gravar as tags
+
+A NTAG213, quando espelha UID e contador juntos, escreve um bloco único de 21 caracteres:
+`UID` (14) + `x` + `contador` (6). Por isso o link da tag deve ser:
+
+```
+https://<dominio>/t/<codigo>?m=00000000000000x000000
+```
+
+O chip sobrescreve os zeros a cada leitura. A rota também aceita `?u=...&c=...`.
+**Teste uma tag no NFC Tools antes de gravar e travar o lote.**
+
+O QR code usa o link sem parâmetros (`/t/<codigo>`): abre a página, mas não vale carimbo.
+
+## Como o toque é tratado
+
+Todo toque é gravado em `toques`. O toque é `valido` só se o UID bate com o da tag e o contador é
+maior que o último aceito; senão `motivo` diz o porquê. Em qualquer caso o cliente chega à página.
+
+## Carimbo
+
+O chaveiro tem um link fixo, `/c/<slug>/G01`, e **não prova nada sozinho**: cria um pedido que vale 5 minutos.
+O carimbo só existe quando o garçom dono do chaveiro (ou o dono do bar) aprova.
+
+- Garçom: `/garcom/<slug>`, entra com nome e PIN. A tela precisa ficar aberta para tocar o som.
+- Dono: abas **Carimbos** (pedidos, resgate, relatório) e **Equipe** (garçons e chaveiros); horários em **Ajustes**.
+- Sem NFC: no cartão, o cliente digita o código impresso no chaveiro.
+- 1 carimbo por dia (fuso do estabelecimento); resgate com código de 4 dígitos.
+
+Chaveiros NXP com espelhamento podem virar uma validação extra no futuro (`tags.uid` e `ultimo_contador`
+continuam no banco, e `src/lib/toque.ts` já lê os parâmetros); hoje a rota `/c` não os confere.
+
+## Painel do dono
+
+Em `/painel`: aniversariantes da semana, toques por local e horário, lista e exportação de clientes, promoção com imagem (envio um a um pelo WhatsApp),
+cardápio e fidelidade; em Ajustes, logomarca, foto, dados, links e senha. Não há cadastro público; a LitoCode cria cada acesso:
+
+```bash
+npm run criar-dono -- dono@bar.com boteco-ventania   # mostra a senha uma única vez
+```
+
+## Esqueci a senha (configurar no Supabase de produção)
+
+O envio padrão do Supabase só entrega para e-mails da própria equipe do projeto. Para os donos de bar:
+
+1. **Authentication → SMTP**: ligar um serviço de e-mail próprio (Resend, Brevo etc.).
+2. **Authentication → URL Configuration**: `Site URL` = endereço do site publicado.
+3. **Authentication → Email Templates → Reset password**: colar `supabase/templates/recovery.html`.
+
+## Produção
+
+1. Crie o projeto no Supabase e rode `npx supabase link` e `npx supabase db push`.
+   O `seed.sql` é só de exemplo e não vai para produção.
+2. Cadastre o estabelecimento e as tags (UID em maiúsculas, sem `:`).
+3. Defina `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e `SUPABASE_PUBLISHABLE_KEY` na hospedagem do Next.js.
+4. No painel do Supabase, desligue "Allow new users to sign up".
+
+## Feito e pendente
+
+Feito: tabelas, rota `/t/<codigo>`, página do estabelecimento, cadastro e reconhecimento do cliente, carimbo com aprovação do garçom e resgate, painel do dono.
+
+Pendente: cadastro de estabelecimentos e tags (hoje direto no banco), revisão jurídica da política de
+privacidade, limite de tentativas no cadastro.
+
+## Limites conhecidos
+
+- UID e contador vão em texto aberto: quem souber o UID consegue montar um link falso. A NTAG213 não
+  assina o link (a NTAG 424 DNA assina). Um contador falso muito alto também trava a tag até alguém
+  zerar `tags.ultimo_contador`.
+- Sem confirmação por código (fase 2), quem digitar o número de outra pessoa é reconhecido como ela.

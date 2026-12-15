@@ -1,13 +1,20 @@
 import FormAjustes from "@/components/painel/FormAjustes";
+import ModoCarimbo from "@/components/painel/ModoCarimbo";
 import { exigirEstabelecimento } from "@/lib/auth";
+import { definirModoCarimbo } from "../../actions";
 import type { Estabelecimento } from "@/lib/tipos";
 
 export default async function Cardapio() {
   const { banco } = await exigirEstabelecimento();
   const { data, error } = await banco
     .from("estabelecimentos")
-    .select("nome, slogan, instagram, whatsapp, link_avaliacao, meta_fidelidade, premio, cardapio")
+    .select("nome, slogan, instagram, whatsapp, link_avaliacao, meta_fidelidade, premio, cardapio, carimbo_automatico")
     .single();
   if (error) throw error;
-  return <FormAjustes parte="cardapio" atual={data as Omit<Estabelecimento, "id" | "slug">} />;
+  return (
+    <>
+      <ModoCarimbo automatico={data.carimbo_automatico} acao={definirModoCarimbo} />
+      <FormAjustes parte="cardapio" atual={data as unknown as Omit<Estabelecimento, "id" | "slug">} />
+    </>
+  );
 }

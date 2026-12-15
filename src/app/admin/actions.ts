@@ -118,6 +118,18 @@ export async function renomearRestaurante(_anterior: Retorno, form: FormData): P
   return { ok: "Nome salvo." };
 }
 
+/** Mesma escolha do painel do dono, feita pela LitoCode. */
+export async function definirModoCarimboAdmin(_anterior: Retorno, form: FormData): Promise<Retorno> {
+  await exigirSuperadmin();
+  const id = texto(form, "id");
+  if (!UUID.test(id)) return falhou;
+  const automatico = form.get("modo") === "automatico";
+  const { error } = await db().from("estabelecimentos").update({ carimbo_automatico: automatico }).eq("id", id);
+  if (error) return falhou;
+  atualizarTela();
+  return { ok: automatico ? "Carimbo automático ligado." : "Agora o garçom aprova cada carimbo." };
+}
+
 /** Desativar tira a página e os toques do ar sem apagar nada; dá para reativar. */
 export async function ativarRestaurante(id: string, ativo: boolean): Promise<void> {
   await exigirSuperadmin();

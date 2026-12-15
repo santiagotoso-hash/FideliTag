@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Acessos from "@/components/admin/Acessos";
+import ModoCarimbo from "@/components/painel/ModoCarimbo";
 import Restaurante from "@/components/admin/Restaurante";
 import Tags from "@/components/admin/Tags";
 import QrCodes from "@/components/QrCodes";
@@ -8,12 +9,13 @@ import { emailsDe, exigirSuperadmin } from "@/lib/admin";
 import { linkParaGravar } from "@/lib/admin-regras";
 import { itensDeQr } from "@/lib/qr";
 import { db } from "@/lib/supabase";
+import { definirModoCarimboAdmin } from "../../../actions";
 
 export default async function PaginaDoRestaurante({ params }: { params: Promise<{ slug: string }> }) {
   await exigirSuperadmin();
   const { slug } = await params;
   const banco = db();
-  const { data: bar, error } = await banco.from("estabelecimentos").select("id, slug, nome, ativo").eq("slug", slug).maybeSingle();
+  const { data: bar, error } = await banco.from("estabelecimentos").select("id, slug, nome, ativo, carimbo_automatico").eq("slug", slug).maybeSingle();
   if (error) throw error;
   if (!bar) notFound();
 
@@ -54,6 +56,7 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
         Painel do dono: {origem}/painel · Garçom: {origem}/garcom/{bar.slug}
       </p>
       <Restaurante id={bar.id} nome={bar.nome} ativo={bar.ativo} />
+      <ModoCarimbo automatico={bar.carimbo_automatico} acao={definirModoCarimboAdmin} id={bar.id} />
       <Acessos estabelecimentoId={bar.id} logins={donos.data.map((d) => ({ id: d.user_id, ...emails.get(d.user_id)! }))} />
       <Tags estabelecimentoId={bar.id} tags={tagsComLink} />
       <QrCodes itens={itensDeQr(origem, bar.slug, bar.nome, tags.data)} arquivo={`qr-${bar.slug}`} />

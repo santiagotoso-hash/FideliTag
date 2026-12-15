@@ -106,3 +106,6 @@
 
 /* QR codes */
 .painel .qrprev{width:min(100%,320px);margin-top:8px;background:#fff;border-radius:10px}
+.painel .modo{grid-template-columns:1fr}
+.painel .modo .marcar{align-items:flex-start}
+.painel .modo input[type=radio]{margin-top:4px}

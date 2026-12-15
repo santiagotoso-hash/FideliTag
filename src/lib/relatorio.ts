@@ -38,7 +38,7 @@ export function resumirCarimbos(pedidos: PedidoDoRelatorio[], nomes: Map<string,
 
   const alertas: string[] = [];
   // "Muito acima": o dobro da média dos outros garçons.
-  const deGarcons = [...garcons].filter(([n]) => n !== "Dono");
+  const deGarcons = [...garcons].filter(([n]) => n !== "Dono" && n !== "Automático");
   for (const [nome, total] of deGarcons) {
     const outros = deGarcons.filter(([n]) => n !== nome);
     if (!outros.length || total < MINIMO_PARA_ALERTA) continue;

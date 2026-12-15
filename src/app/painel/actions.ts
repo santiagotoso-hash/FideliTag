@@ -54,6 +54,19 @@ export async function salvarAjustes(_anterior: Retorno, form: FormData): Promise
   return { ok: "Salvo. A página do bar já mostra as mudanças." };
 }
 
+export async function definirModoCarimbo(_anterior: Retorno, form: FormData): Promise<Retorno> {
+  // O id vem do vínculo do usuário logado, nunca do formulário.
+  const { estabelecimentoId } = await exigirEstabelecimento();
+  const automatico = form.get("modo") === "automatico";
+  const { error } = await db().from("estabelecimentos").update({ carimbo_automatico: automatico }).eq("id", estabelecimentoId);
+  if (error) {
+    console.error("definirModoCarimbo:", error.code, error.message);
+    return { erro: "Não deu para salvar agora. Tente de novo." };
+  }
+  revalidatePath("/painel", "layout");
+  return { ok: automatico ? "Carimbo automático ligado." : "Agora o garçom aprova cada carimbo." };
+}
+
 /** Grava o novo caminho (ou null) e apaga o arquivo anterior. */
 async function trocarImagem(estabelecimentoId: string, tipo: TipoImagem, caminho: string | null): Promise<boolean> {
   const banco = db();

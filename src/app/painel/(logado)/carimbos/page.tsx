@@ -22,7 +22,7 @@ export default async function Carimbos() {
   if (bar.error) throw bar.error;
   if (garcons.error) throw garcons.error;
 
-  const nomes = new Map<string, string>([["dono", "Dono"], ...garcons.data.map((g) => [g.id, g.nome] as [string, string])]);
+  const nomes = new Map<string, string>([["dono", "Dono"], ["automatico", "Automático"], ...garcons.data.map((g) => [g.id, g.nome] as [string, string])]);
   const { porDia, porGarcom, alertas, falhos } = resumirCarimbos(pedidos, nomes);
   const { slug, premio, meta_fidelidade } = bar.data;
 

@@ -53,6 +53,9 @@ O carimbo só existe quando o garçom dono do chaveiro (ou o dono do bar) aprova
 - Dono: abas **Carimbos** (pedidos, resgate, relatório) e **Equipe** (garçons e chaveiros); horários em **Ajustes**.
 - Sem NFC: no cartão, o cliente digita o código impresso no chaveiro.
 - 1 carimbo por dia (fuso do estabelecimento); resgate com código de 4 dígitos.
+- **Carimbo automático (opcional, por restaurante):** em Cardápio e fidelidade (ou no admin), o carimbo nasce na hora ao encostar no chaveiro, sem
+  aprovação. Continuam valendo 1 por dia e o horário. Risco: quem ler o link do chaveiro carimba de qualquer lugar, uma vez por dia. Quem digita o
+  código (sem NFC) segue precisando da aprovação do garçom.
 
 Chaveiros NXP com espelhamento podem virar uma validação extra no futuro (`tags.uid` e `ultimo_contador`
 continuam no banco, e `src/lib/toque.ts` já lê os parâmetros); hoje a rota `/c` não os confere.

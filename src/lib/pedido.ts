@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { abertoAgora, type Horarios } from "./horario";
 import { cookieToque, hashToken } from "./sessao";
 import { db } from "./supabase";
-import { avisarPremio } from "./whatsapp-envios";
+import { aoAprovarCarimbo } from "./avisos";
 
 export type Chaveiro = {
   tagId: string;
@@ -70,6 +70,6 @@ export async function pedirCarimbo(chaveiro: Chaveiro, clienteId: string, origem
   if (error) throw error;
   const [resultado] = data as { pedido_id: string | null; situacao: Situacao }[];
   // Carimbo automático pode completar a cartela: avisa o prêmio depois de responder ao cliente.
-  after(() => avisarPremio(clienteId));
+  after(() => aoAprovarCarimbo(clienteId));
   return tela(resultado.pedido_id ?? resultado.situacao);
 }

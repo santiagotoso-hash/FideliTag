@@ -1,5 +1,7 @@
 import { voltarAoAdmin } from "@/app/admin/actions";
 import Menu from "@/components/painel/Menu";
+import Sino from "@/components/painel/Sino";
+import { avisosNovos } from "@/lib/avisos-painel";
 import { exigirEstabelecimento } from "@/lib/auth";
 import { db } from "@/lib/supabase";
 
@@ -10,6 +12,8 @@ export default async function LayoutLogado({ children }: { children: React.React
   // Superadmin visitando o painel (o dono nunca tem registro aqui).
   const { data: visita } = await db().from("admin_visitas").select("user_id").eq("user_id", userId).eq("estabelecimento_id", estabelecimentoId).maybeSingle();
 
+  const novos = await avisosNovos(banco, userId);
+
   return (
     <>
       {visita && (
@@ -19,6 +23,7 @@ export default async function LayoutLogado({ children }: { children: React.React
         </form>
       )}
       <Menu nome={data.nome} slug={data.slug} />
+      <Sino inicial={novos} />
       <main>{children}</main>
     </>
   );

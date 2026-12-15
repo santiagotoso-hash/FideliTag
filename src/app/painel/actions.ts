@@ -110,3 +110,11 @@ export async function removerImagem(tipo: TipoImagem): Promise<Retorno> {
   if (tipo !== "logo" && tipo !== "foto") return { erro: "Envio inválido." };
   return (await trocarImagem(estabelecimentoId, tipo, null)) ? { ok: "Imagem removida." } : { erro: "Não deu para remover agora." };
 }
+
+/** Marca todos os avisos como vistos por este login. */
+export async function marcarAvisosVistos(): Promise<void> {
+  const { userId } = await exigirEstabelecimento();
+  const { error } = await db().from("avisos_visto").upsert({ user_id: userId, visto_em: new Date().toISOString() });
+  if (error) console.error("marcarAvisosVistos:", error.code, error.message);
+  revalidatePath("/painel", "layout");
+}

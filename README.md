@@ -140,3 +140,7 @@ Em `/admin` → restaurante, o botão **Entrar no painel do dono** abre o painel
 ## Restaurante de demonstração
 
 `node --env-file=<arquivo com SUPABASE_URL e SUPABASE_SECRET_KEY> scripts/criar-demo.mjs` cria o restaurante fictício **Cantina Sol & Brasa** (`/e/cantina-sol-e-brasa`): capa e logomarca (em `scripts/demo/`), cardápio completo, 8 mesas e balcão, um supervisor (`supervisor@solebrasa.test`, senha gerada e mostrada uma vez) e 12 clientes com visitas e carimbos. Não altera nada que já exista (para se o endereço estiver em uso). Para remover: apague o restaurante em /admin ou pelo banco.
+
+## Avisos no painel
+
+Quando um cliente completa a cartela (carimbo aprovado pelo garçom ou automático), o sistema grava um aviso em `avisos` e mostra, para o dono e para todos os supervisores do restaurante, uma faixa amarela no topo do painel (atualizada a cada 20 s, sem recarregar) e a lista em **Avisos**. Cada login tem o seu "visto" (`avisos_visto`). Não depende de WhatsApp nem de e-mail. Um aviso por cartela. Migration: `20261220000000_avisos.sql`.

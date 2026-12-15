@@ -30,6 +30,7 @@ export default function Cadastro({ slug, nome, meta, rotulo, chaveiro, logo, aoP
           <li>Prêmio na {meta}ª visita</li>
           <li>Mimo no seu aniversário</li>
         </ul>
+        <p className="note">Nome, WhatsApp e aniversário são obrigatórios.</p>
         <form
           className="frm"
           noValidate

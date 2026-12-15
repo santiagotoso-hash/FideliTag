@@ -109,3 +109,7 @@
 .painel .modo{grid-template-columns:1fr}
 .painel .modo .marcar{align-items:flex-start}
 .painel .modo input[type=radio]{margin-top:4px}
+.painel .duplicado{display:grid;gap:12px;margin-bottom:12px}
+.painel .duplicado .marcar{align-items:flex-start}
+.painel .duplicado input[type=radio]{margin-top:4px}
+.painel .marcar input[type=radio]{width:20px;min-height:20px;flex:none;padding:0}

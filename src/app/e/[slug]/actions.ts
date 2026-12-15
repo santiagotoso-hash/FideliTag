@@ -36,12 +36,13 @@ export async function cadastrar(_anterior: ResultadoCadastro, form: FormData): P
 
   const aniversario = lerAniversario(texto(form, "dia"), texto(form, "mes"));
   if (aniversario === "invalido") return { erro: "Confira o dia e o mês do aniversário.", campo: "aniversario" };
+  if (aniversario === null) return { erro: "Informe o dia e o mês do seu aniversário.", campo: "aniversario" };
 
   const estabelecimento = await buscarEstabelecimento(texto(form, "slug"));
   if (!estabelecimento) return { erro: "Estabelecimento não encontrado." };
 
   // Aviso, não bloqueio: "Cadastrar mesmo assim" reenvia com confirmado=1.
-  if (aniversario && form.get("confirmado") !== "1") {
+  if (form.get("confirmado") !== "1") {
     const parecido = await possivelDuplicado(estabelecimento.id, nome, whatsapp, aniversario.dia, aniversario.mes);
     if (parecido) {
       return {
@@ -60,8 +61,8 @@ export async function cadastrar(_anterior: ResultadoCadastro, form: FormData): P
     p_estabelecimento_id: estabelecimento.id,
     p_nome: nome,
     p_whatsapp: whatsapp,
-    p_dia: aniversario?.dia ?? null,
-    p_mes: aniversario?.mes ?? null,
+    p_dia: aniversario.dia,
+    p_mes: aniversario.mes,
     p_aceita: form.get("promocoes") === "on",
     p_token_hash: hashToken(token),
     p_toque_id: toque && UUID.test(toque) ? toque : null,

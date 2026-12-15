@@ -30,10 +30,12 @@ export function mascararWhatsApp(entrada: string): string {
 const semAcento = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
 
+/** Primeiro nome sem acento nem maiúscula ("Ângela Lima" -> "angela"). */
+export const primeiroNome = (nome: string): string => semAcento(nome).split(" ")[0] ?? "";
+
 /** Mesmo primeiro nome? Com o mesmo aniversário, indica que pode ser a mesma pessoa com outro número. */
 export function mesmoPrimeiroNome(a: string, b: string): boolean {
-  const primeiro = (n: string) => semAcento(n).split(" ")[0] ?? "";
-  return primeiro(a).length >= 2 && primeiro(a) === primeiro(b);
+  return primeiroNome(a).length >= 2 && primeiroNome(a) === primeiroNome(b);
 }
 
 /** Aniversário é opcional, mas dia e mês vêm juntos e precisam existir. */

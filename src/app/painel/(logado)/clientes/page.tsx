@@ -1,7 +1,9 @@
 import { headers } from "next/headers";
 import Link from "next/link";
+import Duplicados from "@/components/painel/Duplicados";
 import Promocao from "@/components/painel/Promocao";
 import { exigirEstabelecimento } from "@/lib/auth";
+import { gruposDuplicados } from "@/lib/duplicados";
 import { urlImagem } from "@/lib/imagem";
 import { aniversario, data, telefone, todas, type LinhaCliente } from "@/lib/painel-dados";
 
@@ -55,11 +57,21 @@ export default async function Clientes({ searchParams }: Props) {
     destinatarios = aceitaram.map((c) => ({ ...c, enviado: abertos.has(c.id) }));
   }
 
+  // Todos os que têm aniversário (o RLS já limita ao restaurante de quem está logado).
+  const comAniversario = await todas<LinhaCliente>((de, ate) =>
+    banco.from("painel_clientes").select("*").not("aniversario_dia", "is", null).order("id").range(de, ate),
+  );
+  const duplicados = gruposDuplicados(comAniversario).map((grupo) =>
+    grupo.map((c) => ({ id: c.id, nome: c.nome, whatsapp: telefone(c.whatsapp), visitas: c.visitas, carimbos: c.carimbos_total, ultimaVisita: data(c.ultima_visita) || "—" })),
+  );
+
   const link = (n: number) => `/painel/clientes?${new URLSearchParams({ q: busca, ...(promo && { promo }), p: String(n) })}`;
 
   return (
     <>
       <Promocao atual={atual} destinatarios={destinatarios} />
+
+      <Duplicados grupos={duplicados} />
 
       <h2>Clientes</h2>
       <form className="linha filtros">

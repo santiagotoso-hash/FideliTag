@@ -26,6 +26,16 @@ export function mascararWhatsApp(entrada: string): string {
   return d;
 }
 
+/** "Ângela  Lima" -> "angela lima": para comparar nomes sem acento, maiúscula ou espaço sobrando. */
+const semAcento = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+
+/** Mesmo primeiro nome? Com o mesmo aniversário, indica que pode ser a mesma pessoa com outro número. */
+export function mesmoPrimeiroNome(a: string, b: string): boolean {
+  const primeiro = (n: string) => semAcento(n).split(" ")[0] ?? "";
+  return primeiro(a).length >= 2 && primeiro(a) === primeiro(b);
+}
+
 /** Aniversário é opcional, mas dia e mês vêm juntos e precisam existir. */
 export function lerAniversario(dia: string, mes: string): { dia: number; mes: number } | null | "invalido" {
   if (!dia && !mes) return null;

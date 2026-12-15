@@ -88,6 +88,19 @@ export default function Cadastro({ slug, nome, meta, rotulo, chaveiro, logo, aoP
           <button className="gbtn" type="submit" disabled={enviando}>
             {enviando ? "Salvando…" : "Entrar e ganhar carimbos"}
           </button>
+          {resultado?.duplicado && !enviando && (
+            <button
+              type="button"
+              className="gsec"
+              onClick={(ev) => {
+                const dados = new FormData(ev.currentTarget.form!);
+                dados.set("confirmado", "1");
+                startTransition(() => enviar(dados));
+              }}
+            >
+              Cadastrar mesmo assim
+            </button>
+          )}
         </form>
         <button className="skip" onClick={aoPular}>
           Só ver o cardápio

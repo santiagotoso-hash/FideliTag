@@ -81,6 +81,7 @@ button,a.btn{font:inherit;color:inherit}
 .user{margin-top:18px}
 .gate .note a{color:inherit}
 .gbtn:disabled{opacity:.7;cursor:wait}
+.gsec{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:2px solid #fff;background:none;color:#fff;font:600 16px var(--corpo),sans-serif;cursor:pointer}
 .texto{max-width:480px;margin:0 auto;padding:28px 22px 40px}
 .texto h2{font-size:20px;margin-top:22px}
 .texto a{color:inherit}

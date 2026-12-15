@@ -2,16 +2,30 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { lerAniversario, normalizarWhatsApp } from "@/lib/cadastro";
+import { lerAniversario, mesmoPrimeiroNome, normalizarWhatsApp } from "@/lib/cadastro";
 import { buscarEstabelecimento, clienteDoAparelho } from "@/lib/dados";
 import { buscarChaveiro, dentroDoLimite, pedirCarimbo } from "@/lib/pedido";
 import { cookieCliente, cookieToque, hashToken, novoToken, opcoesCookie } from "@/lib/sessao";
 import { db } from "@/lib/supabase";
 
-export type ResultadoCadastro = { erro: string; campo?: "nome" | "whatsapp" | "aniversario" } | null;
+export type ResultadoCadastro = { erro: string; campo?: "nome" | "whatsapp" | "aniversario"; duplicado?: true } | null;
 
 const texto = (form: FormData, nome: string) => String(form.get(nome) ?? "").trim();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Alguém no mesmo restaurante com o mesmo primeiro nome e aniversário, mas com OUTRO WhatsApp (erro de digitação, ou outro número da mesma pessoa). */
+async function possivelDuplicado(estabelecimentoId: string, nome: string, whatsapp: string, dia: number, mes: number) {
+  const { data, error } = await db()
+    .from("clientes")
+    .select("nome, whatsapp")
+    .eq("estabelecimento_id", estabelecimentoId)
+    .eq("aniversario_dia", dia)
+    .eq("aniversario_mes", mes);
+  if (error) throw error;
+  // Mesmo número = mesmo cliente: é o reconhecimento normal, não um aviso.
+  if (data.some((c) => c.whatsapp === whatsapp)) return null;
+  return data.find((c) => mesmoPrimeiroNome(c.nome, nome)) ?? null;
+}
 
 export async function cadastrar(_anterior: ResultadoCadastro, form: FormData): Promise<ResultadoCadastro> {
   const nome = texto(form, "nome").replace(/\s+/g, " ");
@@ -25,6 +39,18 @@ export async function cadastrar(_anterior: ResultadoCadastro, form: FormData): P
 
   const estabelecimento = await buscarEstabelecimento(texto(form, "slug"));
   if (!estabelecimento) return { erro: "Estabelecimento não encontrado." };
+
+  // Aviso, não bloqueio: "Cadastrar mesmo assim" reenvia com confirmado=1.
+  if (aniversario && form.get("confirmado") !== "1") {
+    const parecido = await possivelDuplicado(estabelecimento.id, nome, whatsapp, aniversario.dia, aniversario.mes);
+    if (parecido) {
+      return {
+        erro: `Já existe um cadastro com esse nome e aniversário, com WhatsApp terminado em ${parecido.whatsapp.slice(-4)}. Se é você, corrija o número acima. Se é outra pessoa, toque em "Cadastrar mesmo assim".`,
+        campo: "whatsapp",
+        duplicado: true,
+      };
+    }
+  }
 
   const jar = await cookies();
   const toque = jar.get(cookieToque(estabelecimento.slug))?.value;

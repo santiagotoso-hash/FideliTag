@@ -114,3 +114,5 @@ Pendente: revisão jurídica da política de privacidade, limite de tentativas n
   assina o link (a NTAG 424 DNA assina). Um contador falso muito alto também trava a tag até alguém
   zerar `tags.ultimo_contador`.
 - Sem confirmação por código (fase 2), quem digitar o número de outra pessoa é reconhecido como ela.
+- Cadastro duplicado: o cliente é identificado pelo WhatsApp. Se alguém cadastrar o mesmo primeiro nome e aniversário com outro número, aparece um aviso
+  ("terminado em 1234") com a opção de corrigir ou "Cadastrar mesmo assim". É só um aviso: sem confirmação por código, não dá para impedir de vez.

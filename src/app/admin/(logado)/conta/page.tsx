@@ -1,4 +1,5 @@
 import Formulario, { CamposDeSenhaNova } from "@/components/painel/Formulario";
+import CampoSenha from "@/components/painel/CampoSenha";
 import { exigirSuperadmin } from "@/lib/admin";
 import { trocarSenhaAdmin } from "../../actions";
 
@@ -9,7 +10,7 @@ export default async function Conta() {
       <p className="suave">Login: {email}</p>
       <label>
         Senha atual
-        <input name="atual" type="password" autoComplete="current-password" required />
+        <CampoSenha name="atual" autoComplete="current-password" required />
       </label>
       <CamposDeSenhaNova />
     </Formulario>

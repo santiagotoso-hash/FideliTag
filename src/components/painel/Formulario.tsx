@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, type ReactNode } from "react";
 import type { Retorno } from "@/app/painel/actions";
+import CampoSenha from "./CampoSenha";
 
 type Props = {
   acao: (anterior: Retorno, form: FormData) => Promise<Retorno>;
@@ -43,11 +44,11 @@ export function CamposDeSenhaNova() {
     <>
       <label>
         Nova senha (mínimo 8 caracteres)
-        <input name="nova" type="password" autoComplete="new-password" minLength={8} required />
+        <CampoSenha name="nova" autoComplete="new-password" minLength={8} required />
       </label>
       <label>
         Repita a nova senha
-        <input name="repetida" type="password" autoComplete="new-password" minLength={8} required />
+        <CampoSenha name="repetida" autoComplete="new-password" minLength={8} required />
       </label>
     </>
   );

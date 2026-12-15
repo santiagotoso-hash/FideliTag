@@ -1,3 +1,4 @@
+import CampoSenha from "@/components/painel/CampoSenha";
 import FormAjustes from "@/components/painel/FormAjustes";
 import Formulario, { CamposDeSenhaNova } from "@/components/painel/Formulario";
 import Horarios from "@/components/painel/Horarios";
@@ -22,7 +23,7 @@ export default async function Ajustes() {
       <Formulario acao={trocarSenha} titulo="Trocar senha" botao="Trocar senha" className="caixa secao">
         <label>
           Senha atual
-          <input name="atual" type="password" autoComplete="current-password" required />
+          <CampoSenha name="atual" autoComplete="current-password" required />
         </label>
         <CamposDeSenhaNova />
       </Formulario>

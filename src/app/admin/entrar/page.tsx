@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState } from "react";
+import CampoSenha from "@/components/painel/CampoSenha";
 import { entrarAdmin } from "../actions";
 
 export default function EntrarAdmin() {
@@ -22,7 +23,7 @@ export default function EntrarAdmin() {
       </label>
       <label>
         Senha
-        <input name="senha" type="password" autoComplete="current-password" required />
+        <CampoSenha name="senha" autoComplete="current-password" required />
       </label>
       <p className="erro" role="alert">
         {retorno?.erro}

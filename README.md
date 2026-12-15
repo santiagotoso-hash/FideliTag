@@ -144,3 +144,7 @@ Em `/admin` → restaurante, o botão **Entrar no painel do dono** abre o painel
 ## Avisos no painel
 
 Quando um cliente completa a cartela (carimbo aprovado pelo garçom ou automático), o sistema grava um aviso em `avisos` e mostra, para o dono e para todos os supervisores do restaurante, uma faixa amarela no topo do painel (atualizada a cada 20 s, sem recarregar) e a lista em **Avisos**. Cada login tem o seu "visto" (`avisos_visto`). Não depende de WhatsApp nem de e-mail. Um aviso por cartela. Migration: `20261220000000_avisos.sql`.
+
+## Promoções
+
+Cada promoção tem **título**, **imagem** e **texto**. Em Clientes, elas aparecem como cartões pequenos; ao tocar em um, abre ampliado, com o botão de envio aos clientes que aceitaram (manual pelo WhatsApp, ou automático se a API estiver ligada). O envio é controlado por promoção. As promoções antigas, sem título, aparecem como "Sem título". Migration: `20261221000000_promocao_titulo.sql`.

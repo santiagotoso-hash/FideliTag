@@ -15,7 +15,7 @@ export type CredMeta = {
 export type Credenciais = { provedor: "zapi"; zapi: CredZapi } | { provedor: "meta"; meta: CredMeta };
 
 export const MODELOS_PADRAO = {
-  promocao: "Olá, {nome}! {mensagem}\n{link}\n\nPara não receber mais, responda SAIR.",
+  promocao: "Olá, {nome}! {titulo}{mensagem}\n{link}\n\nPara não receber mais, responda SAIR.",
   aniversario: "Parabéns, {nome}! 🎉 O {restaurante} deseja um feliz aniversário. Venha comemorar com a gente!\n\nPara não receber mais, responda SAIR.",
   premio: "{nome}, você completou o cartão fidelidade do {restaurante}! 🎁 Seu prêmio: {premio}.\nMostre o código {codigo} ao garçom para resgatar.",
 } as const;

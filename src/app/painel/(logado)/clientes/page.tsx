@@ -58,27 +58,18 @@ export default async function Clientes({ searchParams }: Props) {
     if (Date.parse(k.criado_em) > (ultimoResgate.get(k.cliente_id) ?? 0)) naCartela.set(k.cliente_id, (naCartela.get(k.cliente_id) ?? 0) + 1);
   }
 
-  const promo_ = await banco.from("promocoes").select("id, mensagem, imagem_path").order("criado_em", { ascending: false }).limit(1).maybeSingle();
-  if (promo_.error) throw promo_.error;
-  const recente = promo_.data;
-  let atual = null;
-  let destinatarios: { id: string; nome: string; whatsapp: string; enviado: boolean }[] = [];
-  if (recente) {
-    const cabecalho = await headers();
-    const host = cabecalho.get("x-forwarded-host") ?? cabecalho.get("host");
-    const protocolo = cabecalho.get("x-forwarded-proto") ?? "https";
-    atual = { id: recente.id, mensagem: recente.mensagem, imagem: urlImagem(recente.imagem_path)!, endereco: `${protocolo}://${host}/p/${recente.id}` };
-    const [aceitaram, envios] = await Promise.all([
-      todas<{ id: string; nome: string; whatsapp: string }>((de, ate) =>
-        banco.from("clientes").select("id, nome, whatsapp").eq("aceita_promocoes", true).order("nome").order("id").range(de, ate),
-      ),
-      todas<{ cliente_id: string }>((de, ate) =>
-        banco.from("promocao_envios").select("cliente_id").eq("promocao_id", recente.id).order("cliente_id").range(de, ate),
-      ),
-    ]);
-    const abertos = new Set(envios.map((e) => e.cliente_id));
-    destinatarios = aceitaram.map((c) => ({ ...c, enviado: abertos.has(c.id) }));
-  }
+  const lista = await banco.from("promocoes").select("id, titulo, mensagem, imagem_path, criado_em").order("criado_em", { ascending: false }).limit(30);
+  if (lista.error) throw lista.error;
+  const cabecalho = await headers();
+  const host = cabecalho.get("x-forwarded-host") ?? cabecalho.get("host");
+  const origem = `${cabecalho.get("x-forwarded-proto") ?? "https"}://${host}`;
+  const promocoes = lista.data.map((p) => ({
+    id: p.id as string,
+    titulo: (p.titulo as string | null) ?? "",
+    mensagem: p.mensagem as string,
+    imagem: urlImagem(p.imagem_path as string)!,
+    criadoEm: data(p.criado_em as string),
+  }));
 
   // Todos os que têm aniversário (o RLS já limita ao restaurante de quem está logado).
   const comAniversario = await todas<LinhaCliente>((de, ate) =>
@@ -92,7 +83,7 @@ export default async function Clientes({ searchParams }: Props) {
 
   return (
     <>
-      <Promocao atual={atual} destinatarios={destinatarios} automatico={!!whats?.ativo && whats.envia_promocoes} />
+      <Promocao promocoes={promocoes} origem={origem} automatico={!!whats?.ativo && whats.envia_promocoes} />
 
       <Duplicados grupos={duplicados} />
 

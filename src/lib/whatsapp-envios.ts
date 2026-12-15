@@ -228,7 +228,7 @@ export async function enviarPromocao(estId: string, promocaoId: string, endereco
   const c = await lerConfig(estId);
   if (!c || !c.ativo || !c.envia_promocoes) return { ...vazio, erro: "O envio automático de promoções não está ligado." };
   const banco = db();
-  const { data: promo } = await banco.from("promocoes").select("id, mensagem, imagem_path").eq("id", promocaoId).eq("estabelecimento_id", estId).maybeSingle();
+  const { data: promo } = await banco.from("promocoes").select("id, titulo, mensagem, imagem_path").eq("id", promocaoId).eq("estabelecimento_id", estId).maybeSingle();
   if (!promo) return { ...vazio, erro: "Promoção não encontrada." };
 
   const [aceitaram, feitos, abertos] = await Promise.all([
@@ -251,7 +251,7 @@ export async function enviarPromocao(estId: string, promocaoId: string, endereco
   let motivo: string | undefined;
   for (const [i, cl] of lote.entries()) {
     if (i > 0) await pausa(1000); // não despejar tudo de uma vez: o WhatsApp bloqueia números que disparam em rajada
-    const valores = { nome: primeiroNome(cl.nome), mensagem: promo.mensagem, link: endereco };
+    const valores = { nome: primeiroNome(cl.nome), titulo: promo.titulo ? `*${promo.titulo}*\n` : "", mensagem: promo.mensagem, link: endereco };
     const r = await enviarRegistrado(
       c,
       { estId, clienteId: cl.id, tipo: "promocao", ref: promocaoId },

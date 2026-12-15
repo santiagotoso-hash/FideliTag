@@ -30,14 +30,15 @@ export const exigirDono = cache(async () => {
   const { data } = await banco.auth.getUser();
   if (!data.user) redirect("/painel/entrar");
 
-  const { data: vinculo, error } = await banco.from("donos").select("estabelecimento_id").maybeSingle();
+  // Mesma função que o RLS usa: o bar do dono, ou o que o superadmin está visitando.
+  const { data: bar, error } = await banco.rpc("meu_estabelecimento");
   if (error) throw error;
-  return { banco, estabelecimentoId: (vinculo?.estabelecimento_id ?? null) as string | null };
+  return { banco, userId: data.user.id, estabelecimentoId: (bar ?? null) as string | null };
 });
 
 /** Igual, mas exige que o login esteja ligado a um bar. */
 export async function exigirEstabelecimento() {
-  const { banco, estabelecimentoId } = await exigirDono();
+  const { banco, userId, estabelecimentoId } = await exigirDono();
   if (!estabelecimentoId) redirect("/painel/sem-acesso");
-  return { banco, estabelecimentoId };
+  return { banco, userId, estabelecimentoId };
 }

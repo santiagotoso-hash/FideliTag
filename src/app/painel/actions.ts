@@ -26,6 +26,8 @@ export async function entrar(_anterior: Retorno, form: FormData): Promise<Retorn
 
 export async function sairDoPainel() {
   const banco = await sessaoDoDono();
+  const { data } = await banco.auth.getUser();
+  if (data.user) await db().from("admin_visitas").delete().eq("user_id", data.user.id); // se for superadmin visitando
   await banco.auth.signOut();
   redirect("/painel/entrar");
 }

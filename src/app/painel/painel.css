@@ -129,3 +129,5 @@
 .painel.admin .barra a[aria-current=page]{color:#5b21b6}
 .painel.admin .barra .quem-admin{margin-left:0;font-size:14px;opacity:.85}
 @media (max-width:560px){.painel.admin .barra .quem-admin{display:none}}
+.painel .visita{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#d4c4f7;color:#241346;margin:0 -16px;padding:10px 16px;font-size:14px;font-weight:600}
+.painel .visita button{background:#241346;color:#fff;border:0;border-radius:999px;min-height:36px;padding:0 16px;font:600 14px var(--corpo),sans-serif;cursor:pointer}

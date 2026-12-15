@@ -11,7 +11,7 @@ import { linkParaGravar } from "@/lib/admin-regras";
 import { itensDeQr } from "@/lib/qr";
 import { db } from "@/lib/supabase";
 import { estadoPublico } from "@/lib/whatsapp-envios";
-import { definirModoCarimboAdmin, salvarWhatsappAdmin, testarWhatsappAdmin } from "../../../actions";
+import { definirModoCarimboAdmin, entrarNoPainel, salvarWhatsappAdmin, testarWhatsappAdmin } from "../../../actions";
 
 export default async function PaginaDoRestaurante({ params }: { params: Promise<{ slug: string }> }) {
   await exigirSuperadmin();
@@ -55,8 +55,15 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
           {origem}/e/{bar.slug}
         </a>
         <br />
-        Painel do dono: {origem}/painel · Garçom: {origem}/garcom/{bar.slug}
+        Garçom:{" "}
+        <a href={`/garcom/${bar.slug}`} target="_blank">
+          {origem}/garcom/{bar.slug}
+        </a>
       </p>
+      <form action={entrarNoPainel.bind(null, bar.id)} className="linha">
+        <button className="acao principal">Entrar no painel do dono</button>
+        <span className="suave">Abre o painel deste restaurante com as mesmas permissões do dono, para ajudar na configuração.</span>
+      </form>
       <Restaurante id={bar.id} nome={bar.nome} ativo={bar.ativo} />
       <ModoCarimbo automatico={bar.carimbo_automatico} acao={definirModoCarimboAdmin} id={bar.id} />
       <ConfigWhatsapp estado={await estadoPublico(bar.id)} salvar={salvarWhatsappAdmin} testar={testarWhatsappAdmin} id={bar.id} />

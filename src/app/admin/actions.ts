@@ -46,6 +46,8 @@ export async function trocarSenhaAdmin(anterior: Retorno, form: FormData): Promi
 
 export async function sairDoAdmin() {
   const banco = await sessaoDoDono();
+  const { data } = await banco.auth.getUser();
+  if (data.user) await db().from("admin_visitas").delete().eq("user_id", data.user.id);
   await banco.auth.signOut();
   redirect("/admin/entrar");
 }
@@ -281,4 +283,22 @@ export async function testarWhatsappAdmin(_anterior: Retorno, form: FormData): P
   const id = texto(form, "id");
   if (!UUID.test(id)) return falhou;
   return enviarTeste(id, String(form.get("telefone") ?? ""));
+}
+
+/** Entra no painel do restaurante com as mesmas permissões do dono (para ajudar na configuração). */
+export async function entrarNoPainel(estabelecimentoId: string): Promise<void> {
+  const { userId } = await exigirSuperadmin();
+  if (!UUID.test(estabelecimentoId)) return;
+  const { error } = await db().from("admin_visitas").upsert({ user_id: userId, estabelecimento_id: estabelecimentoId, criado_em: new Date().toISOString() });
+  if (error) throw error;
+  redirect("/painel");
+}
+
+/** Sai do painel do restaurante e volta para a página dele no admin. */
+export async function voltarAoAdmin(): Promise<void> {
+  const { userId } = await exigirSuperadmin();
+  const { data: visita } = await db().from("admin_visitas").select("estabelecimento_id, estabelecimentos(slug)").eq("user_id", userId).maybeSingle();
+  await db().from("admin_visitas").delete().eq("user_id", userId);
+  const slug = (visita?.estabelecimentos as unknown as { slug: string } | null)?.slug;
+  redirect(slug ? `/admin/r/${slug}` : "/admin");
 }

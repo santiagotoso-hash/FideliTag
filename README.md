@@ -132,3 +132,7 @@ O que envia (cada um liga/desliga):
 Na Meta, cada mensagem usa um modelo aprovado; as variáveis do corpo são, em ordem: promoção {{1}} nome, {{2}} mensagem, {{3}} link; aniversário {{1}} nome, {{2}} restaurante; prêmio {{1}} nome, {{2}} restaurante, {{3}} código, {{4}} prêmio.
 
 Variáveis de ambiente (Vercel e `.env.local`): `WHATSAPP_CHAVE` (32 bytes em base64; **se for trocada, as chaves salvas deixam de abrir e precisam ser digitadas de novo**) e `CRON_SECRET` (mín. 16 letras; a Vercel o envia ao agendador). Migration: `20261218000000_whatsapp.sql`.
+
+## Superadmin dentro do painel do restaurante
+
+Em `/admin` → restaurante, o botão **Entrar no painel do dono** abre o painel daquele restaurante com as mesmas permissões do dono (para ajudar na configuração). Uma faixa roxa avisa que é uma visita, com o botão **Voltar ao admin**. O registro fica em `admin_visitas` (só 1 restaurante por vez; apagado ao voltar ou sair) e o RLS passa a valer para ele como para o dono: só enxerga aquele restaurante. Migration: `20261219000000_admin_visita.sql`.

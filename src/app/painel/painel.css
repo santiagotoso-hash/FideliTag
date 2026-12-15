@@ -122,3 +122,10 @@
 .painel .whats label>.suave{display:block;margin-top:4px;font-size:13px}
 .painel .whats .linha{grid-column:1/-1}
 .painel .whats+.caixa{margin-top:12px}
+/* Admin: faixa roxa clara (texto escuro para manter o contraste) */
+.painel.admin .barra{background:#d4c4f7;color:#241346}
+.painel.admin .barra .abas{border-top-color:rgba(36,19,70,.25)}
+.painel.admin .barra a,.painel.admin .barra button{color:#241346}
+.painel.admin .barra a[aria-current=page]{color:#5b21b6}
+.painel.admin .barra .quem-admin{margin-left:0;font-size:14px;opacity:.85}
+@media (max-width:560px){.painel.admin .barra .quem-admin{display:none}}

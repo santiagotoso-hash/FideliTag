@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test",
-    "criar-dono": "node --env-file=.env.local scripts/criar-dono.mjs",
+    "criar-admin": "node --env-file=.env.local scripts/criar-admin.mjs",
+    "criar-dono":"node --env-file=.env.local scripts/criar-dono.mjs",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:stop": "supabase stop"

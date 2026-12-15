@@ -66,6 +66,23 @@ cardápio e fidelidade; em Ajustes, logomarca, foto, dados, links e senha. Não 
 npm run criar-dono -- dono@bar.com boteco-ventania   # mostra a senha uma única vez
 ```
 
+## Painel de superadmin (LitoCode)
+
+Em `/admin`, só para a equipe da LitoCode (tabela `superadmins`; donos de bar não entram):
+
+- **Restaurantes:** lista com clientes, carimbos dos últimos 30 dias, acessos e último toque.
+- **Novo restaurante:** nome, endereço da página (`/e/<slug>`), e-mail do dono e quantidade de mesas. Cria o restaurante, o login do dono
+  (senha provisória mostrada uma única vez) e as tags de mesa e balcão.
+- **Página do restaurante:** renomear, desativar/reativar (sai do ar sem apagar nada), acessos ao painel (criar, nova senha, remover; vários por
+  restaurante, para dono e supervisores) e tags (criar as que faltam, link para gravar, QR code, UID).
+- **Administradores:** quem mais tem acesso ao `/admin`.
+
+O primeiro admin nasce por script (depois, os outros se criam na própria tela):
+
+```bash
+npm run criar-admin -- voce@litocode.com   # mostra a senha uma única vez; rodar de novo redefine a senha
+```
+
 ## Esqueci a senha (configurar no Supabase de produção)
 
 O envio padrão do Supabase só entrega para e-mails da própria equipe do projeto. Para os donos de bar:
@@ -78,16 +95,15 @@ O envio padrão do Supabase só entrega para e-mails da própria equipe do proje
 
 1. Crie o projeto no Supabase e rode `npx supabase link` e `npx supabase db push`.
    O `seed.sql` é só de exemplo e não vai para produção.
-2. Cadastre o estabelecimento e as tags (UID em maiúsculas, sem `:`).
+2. Crie o primeiro admin (`npm run criar-admin`, com as chaves de produção no ambiente) e cadastre restaurantes e tags em `/admin`.
 3. Defina `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e `SUPABASE_PUBLISHABLE_KEY` na hospedagem do Next.js.
 4. No painel do Supabase, desligue "Allow new users to sign up".
 
 ## Feito e pendente
 
-Feito: tabelas, rota `/t/<codigo>`, página do estabelecimento, cadastro e reconhecimento do cliente, carimbo com aprovação do garçom e resgate, painel do dono.
+Feito: tabelas, rota `/t/<codigo>`, página do estabelecimento, cadastro e reconhecimento do cliente, carimbo com aprovação do garçom e resgate, painel do dono, painel de superadmin (restaurantes, acessos e tags).
 
-Pendente: cadastro de estabelecimentos e tags (hoje direto no banco), revisão jurídica da política de
-privacidade, limite de tentativas no cadastro.
+Pendente: revisão jurídica da política de privacidade, limite de tentativas no cadastro.
 
 ## Limites conhecidos
 

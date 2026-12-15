@@ -176,7 +176,7 @@ export default function Pagina({ estabelecimento: e, cliente, local, chaveiro, l
       )}
 
       {folha === "cardapio" && (
-        <Folha titulo="Cardápio" aoFechar={fechar}>
+        <Folha titulo="Cardápio" aoFechar={fechar} metade>
           <Cardapio categorias={e.cardapio} />
         </Folha>
       )}

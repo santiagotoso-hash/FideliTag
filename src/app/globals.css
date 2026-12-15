@@ -40,6 +40,7 @@ button,a.btn{font:inherit;color:inherit}
 .sheet{position:fixed;inset:0;z-index:9}
 .shade{position:absolute;inset:0;background:rgba(0,0,0,.5)}
 .panel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);max-height:88vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px 28px;animation:up .25s ease-out}
+.panel.metade{height:50vh;height:50dvh;max-height:none}
 @keyframes up{from{transform:translate(-50%,40px);opacity:0}}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .ph h2{font-size:28px}

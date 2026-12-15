@@ -32,16 +32,25 @@ export default function Pagina({ estabelecimento: e, cliente, local, chaveiro, l
 
   return (
     <div className="wrap">
-      <header className="hero">
-        <div className="top">
-          <span />
+      {foto ? (
+        <header className="hero capa">
+          <img className="fundo" src={foto} alt="" />
+          <h1 className="so-leitor">{e.nome}</h1>
           {rotulo && <span className="mesa">{rotulo}</span>}
-        </div>
-        {logo && <img className="logo" src={logo} alt="" />}
-        <h1>{e.nome}</h1>
-        <p>{e.slogan}</p>
-        {foto ? <img className="foto" src={foto} alt="" /> : <Cena />}
-      </header>
+          {logo && <img className="logo" src={logo} alt={e.nome} />}
+        </header>
+      ) : (
+        <header className="hero">
+          <div className="top">
+            <span />
+            {rotulo && <span className="mesa">{rotulo}</span>}
+          </div>
+          {logo && <img className="logo" src={logo} alt="" />}
+          <h1>{e.nome}</h1>
+          <p>{e.slogan}</p>
+          <Cena />
+        </header>
+      )}
 
       {cliente && (
         <div className="user">

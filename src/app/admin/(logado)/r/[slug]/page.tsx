@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Acessos from "@/components/admin/Acessos";
+import ConfigWhatsapp from "@/components/painel/ConfigWhatsapp";
 import ModoCarimbo from "@/components/painel/ModoCarimbo";
 import Restaurante from "@/components/admin/Restaurante";
 import Tags from "@/components/admin/Tags";
@@ -9,7 +10,8 @@ import { emailsDe, exigirSuperadmin } from "@/lib/admin";
 import { linkParaGravar } from "@/lib/admin-regras";
 import { itensDeQr } from "@/lib/qr";
 import { db } from "@/lib/supabase";
-import { definirModoCarimboAdmin } from "../../../actions";
+import { estadoPublico } from "@/lib/whatsapp-envios";
+import { definirModoCarimboAdmin, salvarWhatsappAdmin, testarWhatsappAdmin } from "../../../actions";
 
 export default async function PaginaDoRestaurante({ params }: { params: Promise<{ slug: string }> }) {
   await exigirSuperadmin();
@@ -57,6 +59,7 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
       </p>
       <Restaurante id={bar.id} nome={bar.nome} ativo={bar.ativo} />
       <ModoCarimbo automatico={bar.carimbo_automatico} acao={definirModoCarimboAdmin} id={bar.id} />
+      <ConfigWhatsapp estado={await estadoPublico(bar.id)} salvar={salvarWhatsappAdmin} testar={testarWhatsappAdmin} id={bar.id} />
       <Acessos estabelecimentoId={bar.id} logins={donos.data.map((d) => ({ id: d.user_id, ...emails.get(d.user_id)! }))} />
       <Tags estabelecimentoId={bar.id} tags={tagsComLink} />
       <QrCodes itens={itensDeQr(origem, bar.slug, bar.nome, tags.data)} arquivo={`qr-${bar.slug}`} />

@@ -3,15 +3,19 @@
 import { useState, useTransition } from "react";
 import type { Retorno } from "@/app/painel/actions";
 import { criarPromocao, marcarEnvio, retirarConsentimento } from "@/app/painel/promo-actions";
+import { enviarPromocaoWhatsapp } from "@/app/painel/whatsapp-actions";
 import { linkDaPromocao } from "@/lib/promo";
 import { reduzir } from "@/lib/reduzir";
 
 type Props = {
   atual: { id: string; mensagem: string; imagem: string; endereco: string } | null;
   destinatarios: { id: string; nome: string; whatsapp: string; enviado: boolean }[];
+  /** WhatsApp automático ligado para promoções. */
+  automatico?: boolean;
 };
 
-export default function Promocao({ atual, destinatarios }: Props) {
+export default function Promocao({ atual, destinatarios, automatico }: Props) {
+  const [retornoAuto, setRetornoAuto] = useState<Retorno>(null);
   const [mensagem, setMensagem] = useState("");
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [retorno, setRetorno] = useState<Retorno>(null);
@@ -80,6 +84,27 @@ export default function Promocao({ atual, destinatarios }: Props) {
               ? "Nenhum cliente aceitou promoções ainda."
               : `WhatsApp aberto para ${enviados} de ${destinatarios.length}`}
           </b>
+          {automatico && (
+            <div className="linha">
+              <button
+                type="button"
+                className="acao principal"
+                disabled={ocupado || enviados === destinatarios.length}
+                onClick={() =>
+                  confirm("Enviar esta promoção pelo WhatsApp automático para quem ainda não recebeu? Vai em lotes de 20.") &&
+                  iniciar(async () => {
+                    setRetornoAuto(null);
+                    setRetornoAuto(await enviarPromocaoWhatsapp(atual.id));
+                  })
+                }
+              >
+                {ocupado ? "Enviando…" : "Enviar pelo WhatsApp automático"}
+              </button>
+              <span className={retornoAuto?.erro ? "erro" : "certo"} role="status">
+                {retornoAuto?.erro ?? retornoAuto?.ok}
+              </span>
+            </div>
+          )}
           <ul className="lista fila">
             {destinatarios.map((d) => (
               <li key={d.id}>

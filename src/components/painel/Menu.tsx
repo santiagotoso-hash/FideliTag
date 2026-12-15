@@ -11,6 +11,7 @@ const ITENS = [
   ["/painel/equipe", "Equipe"],
   ["/painel/qrcodes", "QR codes"],
   ["/painel/cardapio", "Cardápio e fidelidade"],
+  ["/painel/whatsapp", "WhatsApp"],
   ["/painel/ajustes", "Ajustes"],
 ];
 

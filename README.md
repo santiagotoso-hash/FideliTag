@@ -118,3 +118,17 @@ Pendente: revisão jurídica da política de privacidade, limite de tentativas n
   ("terminado em 1234") com a opção de corrigir ou "Cadastrar mesmo assim". É só um aviso: sem confirmação por código, não dá para impedir de vez.
 - Nome, WhatsApp e aniversário (dia e mês) são obrigatórios no cadastro.
 - Juntar duplicados: em Clientes, o dono/supervisor vê "Possíveis cadastros duplicados" (mesmo primeiro nome + aniversário), escolhe qual manter e junta. Visitas, carimbos, resgates e aparelhos passam para o escolhido e os outros são apagados (irreversível; fica registro em `juncoes_clientes`). Exige a migration `20261217000000_juntar_clientes.sql`.
+
+
+## WhatsApp automático (API)
+
+Cada restaurante contrata o próprio serviço e entrega a chave: **Z-API** (simples, não oficial, risco de banimento do número se houver rajada de mensagens) ou **API oficial da Meta** (sem risco de banimento, mas exige modelos de mensagem aprovados e é cobrada pela Meta). A chave é configurada pelo dono em **WhatsApp** (painel) ou pelo superadmin em /admin → restaurante, e é guardada **cifrada** (AES-256-GCM); nunca volta para a tela.
+
+O que envia (cada um liga/desliga):
+- **Promoções**: botão "Enviar pelo WhatsApp automático" em Clientes; só para quem aceitou; lotes de 20 (clique de novo para continuar), 1 por segundo, sem repetir para quem já recebeu.
+- **Aniversário**: automático, 1 vez por ano por cliente, só para quem aceitou promoções. Roda todo dia às 9h (Brasília) pelo agendador da Vercel (`vercel.json` → `/api/cron/whatsapp`).
+- **Cartela completa**: avisa o prêmio e o código de 4 dígitos assim que o carimbo que completa é aprovado (pelo garçom ou automático).
+
+Na Meta, cada mensagem usa um modelo aprovado; as variáveis do corpo são, em ordem: promoção {{1}} nome, {{2}} mensagem, {{3}} link; aniversário {{1}} nome, {{2}} restaurante; prêmio {{1}} nome, {{2}} restaurante, {{3}} código, {{4}} prêmio.
+
+Variáveis de ambiente (Vercel e `.env.local`): `WHATSAPP_CHAVE` (32 bytes em base64; **se for trocada, as chaves salvas deixam de abrir e precisam ser digitadas de novo**) e `CRON_SECRET` (mín. 16 letras; a Vercel o envia ao agendador). Migration: `20261218000000_whatsapp.sql`.

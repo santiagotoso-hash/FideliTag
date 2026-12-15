@@ -5,13 +5,16 @@ import Promocao from "@/components/painel/Promocao";
 import { exigirEstabelecimento } from "@/lib/auth";
 import { gruposDuplicados } from "@/lib/duplicados";
 import { urlImagem } from "@/lib/imagem";
+import { lerConfig } from "@/lib/whatsapp-envios";
 import { aniversario, data, telefone, todas, type LinhaCliente } from "@/lib/painel-dados";
 
+export const maxDuration = 60; // o envio automático de promoção roda como ação desta página
 const POR_PAGINA = 50;
 type Props = { searchParams: Promise<{ q?: string; promo?: string; p?: string }> };
 
 export default async function Clientes({ searchParams }: Props) {
-  const { banco } = await exigirEstabelecimento();
+  const { banco, estabelecimentoId } = await exigirEstabelecimento();
+  const whats = await lerConfig(estabelecimentoId);
   const { q = "", promo, p } = await searchParams;
   const pagina = Math.max(1, Math.floor(Number(p)) || 1);
   const busca = q.trim().slice(0, 80);
@@ -89,7 +92,7 @@ export default async function Clientes({ searchParams }: Props) {
 
   return (
     <>
-      <Promocao atual={atual} destinatarios={destinatarios} />
+      <Promocao atual={atual} destinatarios={destinatarios} automatico={!!whats?.ativo && whats.envia_promocoes} />
 
       <Duplicados grupos={duplicados} />
 

@@ -113,3 +113,9 @@
 .painel .duplicado .marcar{align-items:flex-start}
 .painel .duplicado input[type=radio]{margin-top:4px}
 .painel .marcar input[type=radio]{width:20px;min-height:20px;flex:none;padding:0}
+.painel .whats .duplo{grid-column:1/-1;display:grid;gap:12px}
+.painel .whats h3{grid-column:1/-1;margin:8px 0 0}
+.painel .whats .marcar{grid-column:1/-1}
+.painel .whats label>.suave{display:block;margin-top:4px;font-size:13px}
+.painel .whats .linha{grid-column:1/-1}
+.painel .whats+.caixa{margin-top:12px}

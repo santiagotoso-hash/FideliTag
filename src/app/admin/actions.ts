@@ -6,6 +6,7 @@ import { exigirSuperadmin } from "@/lib/admin";
 import { emailValido, gerarSenha, lerNovoRestaurante, lerUid } from "@/lib/admin-regras";
 import { sessaoDoDono } from "@/lib/auth";
 import { db } from "@/lib/supabase";
+import { enviarTeste, gravarConfig } from "@/lib/whatsapp-envios";
 import type { Retorno } from "../painel/actions";
 import { trocarSenha } from "../painel/senha-actions";
 
@@ -263,4 +264,21 @@ export async function removerAdmin(userId: string): Promise<Retorno> {
   if (error) return falhou;
   atualizarTela();
   return { ok: "Administrador removido." };
+}
+
+/** WhatsApp (API) de um restaurante, configurado pelo superadmin. */
+export async function salvarWhatsappAdmin(_anterior: Retorno, form: FormData): Promise<Retorno> {
+  await exigirSuperadmin();
+  const id = texto(form, "id");
+  if (!UUID.test(id)) return falhou;
+  const r = await gravarConfig(id, form);
+  atualizarTela();
+  return r;
+}
+
+export async function testarWhatsappAdmin(_anterior: Retorno, form: FormData): Promise<Retorno> {
+  await exigirSuperadmin();
+  const id = texto(form, "id");
+  if (!UUID.test(id)) return falhou;
+  return enviarTeste(id, String(form.get("telefone") ?? ""));
 }

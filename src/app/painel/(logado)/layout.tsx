@@ -3,6 +3,7 @@ import Menu from "@/components/painel/Menu";
 import Sino from "@/components/painel/Sino";
 import { avisosNovos } from "@/lib/avisos-painel";
 import { exigirEstabelecimento } from "@/lib/auth";
+import { configFila } from "@/lib/fila-servidor";
 import { db } from "@/lib/supabase";
 
 export default async function LayoutLogado({ children }: { children: React.ReactNode }) {
@@ -22,7 +23,7 @@ export default async function LayoutLogado({ children }: { children: React.React
           <button>Voltar ao admin</button>
         </form>
       )}
-      <Menu nome={data.nome} slug={data.slug} />
+      <Menu nome={data.nome} slug={data.slug} fila={!!(await configFila(estabelecimentoId))} />
       <Sino inicial={novos} />
       <main>{children}</main>
     </>

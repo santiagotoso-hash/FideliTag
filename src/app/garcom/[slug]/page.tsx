@@ -6,6 +6,7 @@ import PedidosAoVivo from "@/components/PedidosAoVivo";
 import Resgate from "@/components/Resgate";
 import { garcomLogado } from "@/lib/ator";
 import { buscarEstabelecimento } from "@/lib/dados";
+import { configFila } from "@/lib/fila-servidor";
 import { db } from "@/lib/supabase";
 import { entrarGarcom, sairGarcom } from "../actions";
 import "../../painel/painel.css";
@@ -56,6 +57,7 @@ export default async function Garcom({ params }: Props) {
     <div className="painel">
       <header className="barra">
         <h1>{garcom.nome}</h1>
+        {(await configFila(bar.id)) && <Link href={`/garcom/${slug}/fila`}>Fila</Link>}
         <Link href={`/garcom/${slug}/qrcodes`}>QR codes</Link>
         <form action={sairGarcom}>
           <input type="hidden" name="slug" value={slug} />

@@ -16,8 +16,10 @@ const ITENS = [
   ["/painel/ajustes", "Ajustes"],
 ];
 
-export default function Menu({ nome, slug }: { nome: string; slug: string }) {
+export default function Menu({ nome, slug, fila }: { nome: string; slug: string; fila: boolean }) {
   const atual = usePathname();
+  // A aba da fila só existe para quem tem o módulo.
+  const itens = fila ? [ITENS[0], ["/painel/fila", "Fila"], ...ITENS.slice(1)] : ITENS;
   return (
     <header className="barra">
       <div className="topo">
@@ -30,7 +32,7 @@ export default function Menu({ nome, slug }: { nome: string; slug: string }) {
         </form>
       </div>
       <nav className="abas" aria-label="Painel">
-        {ITENS.map(([href, texto]) => (
+        {itens.map(([href, texto]) => (
           <Link key={href} href={href} aria-current={atual === href ? "page" : undefined}>
             {texto}
           </Link>

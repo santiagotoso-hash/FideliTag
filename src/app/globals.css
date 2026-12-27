@@ -104,3 +104,15 @@ button,a.btn{font:inherit;color:inherit}
 .semnfc{display:block;margin:12px auto 0;background:none;border:0;color:var(--soft);text-decoration:underline;min-height:44px;cursor:pointer;font:500 15px var(--corpo),sans-serif}
 .semnfc-form{display:grid;gap:8px;margin-top:12px}
 .semnfc-form input{min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;text-transform:uppercase;font:700 22px var(--corpo),sans-serif}
+
+/* fila de espera (cliente) */
+.vivo .gbox{text-align:center}
+.vivo .gbox .gbtn{margin-top:10px}
+.vivo .grande{font:400 96px/1 var(--titulo),Impact,sans-serif;margin:8px 0 18px;font-variant-numeric:tabular-nums}
+.vivo .semrede{background:var(--yel);color:#1a1414;border-radius:12px;padding:10px;font-weight:600}
+.vivo .sheet{color:var(--ink);text-align:left}
+.vivo a.skip{text-align:center;line-height:44px}
+.contador{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center;text-align:center}
+.contador button{min-height:56px;border:0;border-radius:12px;background:#fff;color:#1a1414;font-size:28px;cursor:pointer}
+.contador button:disabled{opacity:.4}
+.contador output{font:400 32px var(--titulo),Impact,sans-serif}

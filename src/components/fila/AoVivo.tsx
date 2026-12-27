@@ -1,0 +1,177 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Cardapio from "@/components/Cardapio";
+import Folha from "@/components/Folha";
+import type { EstadoFila } from "@/lib/fila-servidor";
+import type { Categoria } from "@/lib/tipos";
+
+type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila };
+
+const relogio = (ms: number) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/** Página do cliente: consulta a própria entrada a cada 3 s. O prazo vem do servidor; o relógio do aparelho só exibe. */
+export default function AoVivo({ slug, token, nome, cardapio, inicial }: Props) {
+  const [estado, setEstado] = useState(inicial);
+  const [agora, setAgora] = useState(() => Date.parse(inicial.agora));
+  const [semRede, setSemRede] = useState(false);
+  const [encerrada, setEncerrada] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [saindo, setSaindo] = useState(false);
+  const [erro, setErro] = useState("");
+  const diferenca = useRef(0);
+  const vista = useRef("");
+
+  const enviar = useCallback(
+    async (acao: "visto" | "vindo" | "desistir") => {
+      const r = await fetch(`/api/fila/c/${token}`, { method: "POST", body: JSON.stringify({ acao }), signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error(String(r.status));
+    },
+    [token],
+  );
+
+  const atualizar = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/fila/c/${token}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+      if (r.status === 404) return setEncerrada(true);
+      if (!r.ok) throw new Error(String(r.status));
+      const novo = (await r.json()) as EstadoFila;
+      diferenca.current = Date.parse(novo.agora) - Date.now();
+      setEstado(novo);
+      setEncerrada(false);
+      setSemRede(false);
+      // "Visto" só conta com a página na tela.
+      if (novo.chamada && vista.current !== novo.chamada.id && document.visibilityState === "visible") {
+        await enviar("visto");
+        vista.current = novo.chamada.id;
+      }
+    } catch {
+      setSemRede(true);
+    }
+  }, [token, enviar]);
+
+  useEffect(() => {
+    diferenca.current = Date.parse(inicial.agora) - Date.now();
+    atualizar();
+    const consulta = setInterval(atualizar, 3000);
+    const tique = setInterval(() => setAgora(Date.now() + diferenca.current), 1000);
+    const voltou = () => document.visibilityState === "visible" && atualizar();
+    document.addEventListener("visibilitychange", voltou);
+    return () => {
+      clearInterval(consulta);
+      clearInterval(tique);
+      document.removeEventListener("visibilitychange", voltou);
+    };
+  }, [atualizar, inicial.agora]);
+
+  const agir = async (acao: "vindo" | "desistir") => {
+    setErro("");
+    try {
+      await enviar(acao);
+      setSaindo(false);
+    } catch {
+      setErro("Não deu certo. Tente de novo ou fale com a recepção.");
+    }
+    atualizar();
+  };
+
+  const { status, chamada, posicao } = estado;
+  const ativo = status === "aguardando" || status === "chamado";
+  const restante = chamada ? Date.parse(chamada.prazo_em) - agora : 0;
+  const espera = Math.max(0, Math.floor((agora - Date.parse(estado.entrou_em)) / 60_000));
+
+  const sair = saindo ? (
+    <div className="confirmar">
+      <p>Sair mesmo da fila? Você perde o seu lugar.</p>
+      <button className="gbtn" onClick={() => agir("desistir")}>
+        Sim, sair
+      </button>
+      <button className="gsec" onClick={() => setSaindo(false)}>
+        Continuar na fila
+      </button>
+    </div>
+  ) : (
+    <button className="gsec" onClick={() => setSaindo(true)}>
+      {status === "chamado" ? "Desistir" : "Sair da fila"}
+    </button>
+  );
+
+  return (
+    <main className="gate vivo">
+      <div className="gbox">
+        {semRede && (
+          <p className="semrede" role="status">
+            Sem conexão. Tentando reconectar…
+          </p>
+        )}
+        {encerrada ? (
+          <>
+            <h1>{nome}</h1>
+            <p>A fila não está disponível. Fale com a recepção.</p>
+          </>
+        ) : status === "chamado" && chamada ? (
+          <div role="alert">
+            {restante > 0 ? (
+              <>
+                <h1>Sua mesa está pronta!</h1>
+                <p>Chegue à recepção em</p>
+                <p className="grande">{relogio(restante)}</p>
+              </>
+            ) : (
+              <>
+                <h1>Seu tempo acabou.</h1>
+                <p>Fale com a recepção.</p>
+              </>
+            )}
+            {chamada.vindo ? (
+              <p>Avisamos a recepção que você está indo.</p>
+            ) : (
+              <button className="gbtn" onClick={() => agir("vindo")}>
+                Estou indo
+              </button>
+            )}
+            {sair}
+          </div>
+        ) : status === "aguardando" ? (
+          <>
+            <p>{nome}</p>
+            {estado.ausencias > 0 ? <h1>Você não chegou a tempo e agora é o {posicao}º da fila</h1> : <h1>Sua posição</h1>}
+            <p className="grande">{posicao}º</p>
+            <p>
+              Grupo de {estado.pessoas} · esperando há {espera} min
+            </p>
+            <p>
+              <b>Mantenha esta página aberta para ser avisado.</b>
+            </p>
+            <button className="gbtn" onClick={() => setMenu(true)}>
+              Ver o cardápio
+            </button>
+            {sair}
+          </>
+        ) : (
+          <>
+            <h1>{status === "sentado" ? "Bom apetite!" : status === "desistiu" ? "Você saiu da fila" : "Você não está mais na fila"}</h1>
+            {status === "removido" && <p>Se foi engano, fale com a recepção.</p>}
+          </>
+        )}
+        <p className="err" role="alert">
+          {erro}
+        </p>
+        {!ativo && !encerrada && (
+          <Link className="skip" href={`/e/${slug}/fila`}>
+            Entrar na fila de novo
+          </Link>
+        )}
+      </div>
+      {menu && status === "aguardando" && (
+        <Folha titulo="Cardápio" aoFechar={() => setMenu(false)} metade>
+          <Cardapio categorias={cardapio} />
+        </Folha>
+      )}
+    </main>
+  );
+}

@@ -22,4 +22,4 @@ export async function proxy(request: NextRequest) {
   return resposta;
 }
 
-export const config = { matcher: ["/painel/:path*", "/admin/:path*", "/api/pedidos/:path*", "/api/resgates", "/api/avisos"] };
+export const config = { matcher: ["/painel/:path*", "/admin/:path*", "/api/pedidos/:path*", "/api/resgates", "/api/avisos", "/api/fila/painel"] };

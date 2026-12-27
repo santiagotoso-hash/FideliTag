@@ -1,0 +1,89 @@
+"use client";
+
+import Link from "next/link";
+import { startTransition, useActionState, useState } from "react";
+import { entrarNaFila } from "@/app/e/[slug]/fila/actions";
+import { mascararWhatsApp } from "@/lib/cadastro";
+
+type Props = { slug: string; nome: string; logo: string | null; esperando: number; aberta: boolean; exigirCodigo: boolean; maxPessoas: number };
+
+export default function EntradaFila({ slug, nome, logo, esperando, aberta, exigirCodigo, maxPessoas }: Props) {
+  const [resultado, enviar, enviando] = useActionState(entrarNaFila, null);
+  const [zap, setZap] = useState("");
+  const [pessoas, setPessoas] = useState(2);
+  const ruim = (campo: string) => (resultado?.campo === campo ? "bad" : undefined);
+
+  return (
+    <main className="gate">
+      <div className="gbox">
+        {logo && <img className="logo" src={logo} alt="" />}
+        <h1>{nome}</h1>
+        <p>{esperando === 0 ? "Ninguém esperando agora." : esperando === 1 ? "1 grupo esperando." : `${esperando} grupos esperando.`}</p>
+
+        {!aberta ? (
+          <p>A fila está fechada no momento. Fale com a recepção.</p>
+        ) : (
+          <form
+            className="frm"
+            noValidate
+            action={enviar}
+            // Envio manual para o React não limpar os campos quando há erro.
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              const dados = new FormData(ev.currentTarget);
+              startTransition(() => enviar(dados));
+            }}
+          >
+            <input type="hidden" name="slug" value={slug} />
+            <label htmlFor="fNome">Seu nome</label>
+            <input id="fNome" name="nome" className={ruim("nome")} autoComplete="name" maxLength={80} />
+            <label htmlFor="fZap">WhatsApp</label>
+            <input
+              id="fZap"
+              name="whatsapp"
+              className={ruim("whatsapp")}
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              placeholder="(11) 99999-9999"
+              value={zap}
+              onChange={(ev) => setZap(mascararWhatsApp(ev.target.value))}
+            />
+            <label htmlFor="fPessoas">Quantas pessoas?</label>
+            <div className="contador">
+              <button type="button" aria-label="Menos uma pessoa" disabled={pessoas <= 1} onClick={() => setPessoas(pessoas - 1)}>
+                −
+              </button>
+              <output id="fPessoas" aria-live="polite">
+                {pessoas}
+              </output>
+              <button type="button" aria-label="Mais uma pessoa" disabled={pessoas >= maxPessoas} onClick={() => setPessoas(pessoas + 1)}>
+                +
+              </button>
+              <input type="hidden" name="pessoas" value={pessoas} />
+            </div>
+            {exigirCodigo && (
+              <>
+                <label htmlFor="fCodigo">Código do dia (está na recepção)</label>
+                <input id="fCodigo" name="codigo" className={ruim("codigo")} inputMode="numeric" autoComplete="off" maxLength={4} />
+              </>
+            )}
+            <label className="chk">
+              <input type="checkbox" name="promocoes" />
+              <span>Quero receber promoções deste restaurante</span>
+            </label>
+            <p className="err" role="alert">
+              {resultado?.erro}
+            </p>
+            <button className="gbtn" type="submit" disabled={enviando}>
+              {enviando ? "Entrando…" : "Entrar na fila"}
+            </button>
+          </form>
+        )}
+        <p className="note">
+          Seus dados são usados para organizar a fila. Veja a <Link href={`/e/${slug}/privacidade`}>política de privacidade</Link>.
+        </p>
+      </div>
+    </main>
+  );
+}

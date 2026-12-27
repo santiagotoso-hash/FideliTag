@@ -44,7 +44,8 @@ Produto da **LitoCode** para bares e restaurantes: o cliente encosta o celular n
 | Quem | Endereço | Como entra |
 |---|---|---|
 | Cliente | `/e/<slug>` | sem senha; cadastro com nome, WhatsApp e aniversário |
-| Garçom ou recepção | `/garcom/<slug>` | nome e PIN de 4 a 6 números |
+| Garçom | `/garcom/<slug>` | nome e PIN de 4 a 6 números |
+| Recepção (quem organiza a fila) | `/recepcao/<slug>` | o mesmo nome e PIN |
 | Dono e supervisores | `/painel` | e-mail e senha |
 | Superadmin (LitoCode) | `/admin` | e-mail e senha |
 
@@ -213,7 +214,8 @@ Lista de espera com aviso no celular. Vem **desligada**; só o superadmin liga. 
 | Quem | Onde |
 |---|---|
 | Cliente | `/e/<slug>/fila` (QR code e tag NFC da entrada) |
-| Garçom ou recepção (login de garçom) | `/garcom/<slug>/fila` |
+| Recepção | `/recepcao/<slug>` (tela só com a fila; cadastre a pessoa em **Equipe**) |
+| Garçom | `/garcom/<slug>/fila` |
 | Dono e supervisores | `/painel/fila`; configurações e QR code em `/painel/fila/ajustes` |
 
 ### Como funciona

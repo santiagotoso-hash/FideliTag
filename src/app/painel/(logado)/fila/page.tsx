@@ -17,6 +17,13 @@ export default async function Fila() {
       <p>
         <Link href="/painel/fila/ajustes">Configurações e QR code da fila</Link>
       </p>
+      <p className="suave">
+        Para quem organiza a entrada, abra no celular ou tablet:{" "}
+        <a href={`/recepcao/${data.slug}`} target="_blank">
+          /recepcao/{data.slug}
+        </a>{" "}
+        (entra com nome e PIN cadastrados em Equipe).
+      </p>
       <PainelFila slug={data.slug} como="dono" />
     </>
   );

@@ -10,6 +10,8 @@ import type { Retorno } from "@/app/painel/actions";
 
 const TURNO = 60 * 60 * 16;
 
+const tela = (form: FormData, slug: string) => `/${form.get("destino") === "recepcao" ? "recepcao" : "garcom"}/${slug}`;
+
 export async function entrarGarcom(_anterior: Retorno, form: FormData): Promise<Retorno> {
   const slug = String(form.get("slug") ?? "");
   const id = String(form.get("garcom") ?? "");
@@ -42,7 +44,7 @@ export async function entrarGarcom(_anterior: Retorno, form: FormData): Promise<
   ]);
   if (sessao.error) return { erro: "Não deu para entrar agora." };
   (await cookies()).set(cookieGarcom(slug), token, opcoesCookie(TURNO));
-  redirect(`/garcom/${slug}`);
+  redirect(tela(form, slug));
 }
 
 export async function sairGarcom(form: FormData): Promise<void> {
@@ -52,5 +54,5 @@ export async function sairGarcom(form: FormData): Promise<void> {
   const token = jar.get(cookieGarcom(slug))?.value;
   if (token) await db().from("garcom_sessoes").delete().eq("token_hash", hashToken(token));
   jar.delete(cookieGarcom(slug));
-  redirect(`/garcom/${slug}`);
+  redirect(tela(form, slug));
 }

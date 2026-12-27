@@ -27,7 +27,7 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
       .from("tags")
       .select("id, tipo, mesa_numero, codigo_curto, uid")
       .eq("estabelecimento_id", bar.id)
-      .in("tipo", ["mesa", "balcao"])
+      .eq("tipo", "mesa")
       .order("mesa_numero", { nullsFirst: true }),
   ]);
   if (donos.error) throw donos.error;
@@ -40,7 +40,6 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
 
   const tagsComLink = tags.data.map((t) => ({
     id: t.id,
-    tipo: t.tipo as "mesa" | "balcao",
     mesa: t.mesa_numero,
     uid: t.uid,
     gravar: linkParaGravar(origem, t.codigo_curto),

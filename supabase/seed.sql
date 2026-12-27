@@ -21,7 +21,6 @@ values (
 
 -- UIDs inventados. Troque pelo UID real de cada tag.
 insert into public.tags (estabelecimento_id, tipo, mesa_numero, uid, codigo_curto) values
-  ('00000000-0000-0000-0000-000000000001', 'balcao', null, '04A1B2C3D4E5F0', 'balcao01'),
   ('00000000-0000-0000-0000-000000000001', 'mesa',   1,    '04A1B2C3D4E5F1', 'mesa0001'),
   ('00000000-0000-0000-0000-000000000001', 'mesa',   7,    '04A1B2C3D4E5F7', 'mesa0007');
 

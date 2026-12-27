@@ -59,7 +59,7 @@ export default async function VisaoGeral({ searchParams }: { searchParams: Promi
         )}
       </div>
 
-      <h2>Toques nas mesas e no balcão</h2>
+      <h2>Toques nas mesas</h2>
       <div className="linha" role="group" aria-label="Período">
         {PERIODOS.map((p) => (
           <Link key={p} className={p === dias ? "acao principal" : "acao"} aria-current={p === dias || undefined} href={`/painel?dias=${p}`}>

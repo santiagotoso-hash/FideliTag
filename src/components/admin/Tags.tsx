@@ -3,14 +3,14 @@
 import { criarMesas, salvarUid } from "@/app/admin/actions";
 import { Mensagem, useAcao } from "./Uso";
 
-type Tag = { id: string; tipo: "mesa" | "balcao"; mesa: number | null; gravar: string; uid: string | null };
+type Tag = { id: string; mesa: number | null; gravar: string; uid: string | null };
 
 function LinhaTag({ t }: { t: Tag }) {
   const { retorno, aoEnviar, enviando } = useAcao(salvarUid, null);
   return (
     <li>
       <div className="chaveiro">
-        <b>{t.tipo === "balcao" ? "Balcão" : `Mesa ${t.mesa}`}</b>
+        <b>Mesa {t.mesa}</b>
         <span className="suave">Link para gravar na tag:</span>
         <code>{t.gravar}</code>
       </div>
@@ -28,19 +28,16 @@ function LinhaTag({ t }: { t: Tag }) {
 
 export default function Tags({ estabelecimentoId, tags }: { estabelecimentoId: string; tags: Tag[] }) {
   const criar = useAcao(criarMesas, null);
-  const mesas = tags.filter((t) => t.tipo === "mesa").length;
+  const mesas = tags.length;
   return (
     <>
-      <h2>Mesas e balcão</h2>
+      <h2>Mesas</h2>
       <div className="caixa">
         <form className="linha" onSubmit={criar.aoEnviar}>
           <input type="hidden" name="id" value={estabelecimentoId} />
           <label className="marcar">
             Mesas ao todo
             <input className="curto" name="mesas" type="number" min={0} max={200} defaultValue={mesas} />
-          </label>
-          <label className="marcar">
-            <input name="balcao" type="checkbox" defaultChecked={tags.some((t) => t.tipo === "balcao")} /> Tag do balcão
           </label>
           <button className="acao principal" disabled={criar.enviando}>
             Criar as que faltam

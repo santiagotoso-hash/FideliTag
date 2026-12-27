@@ -51,9 +51,6 @@ export default function NovoRestaurante() {
           Quantas mesas?
           <input name="mesas" type="number" min={0} max={200} defaultValue={0} />
         </label>
-        <label className="marcar">
-          <input name="balcao" type="checkbox" defaultChecked /> Criar a tag do balcão
-        </label>
         <div className="linha">
           <button className="acao principal" disabled={enviando}>
             {enviando ? "Criando…" : "Criar restaurante"}

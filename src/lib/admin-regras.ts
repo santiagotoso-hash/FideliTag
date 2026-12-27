@@ -30,7 +30,7 @@ export function lerUid(texto: string): string | null | undefined {
 /** Link que vai gravado na tag (a NTAG213 espelha UID e contador no lugar dos zeros). */
 export const linkParaGravar = (origem: string, codigo: string) => `${origem}/t/${codigo}?m=00000000000000x000000`;
 
-export type DadosNovoRestaurante = { nome: string; slug: string; email: string; mesas: number; balcao: boolean };
+export type DadosNovoRestaurante = { nome: string; slug: string; email: string; mesas: number };
 
 export function lerNovoRestaurante(campos: Record<string, string>): { dados: DadosNovoRestaurante } | { erro: string } {
   const v = (k: string) => (campos[k] ?? "").trim();
@@ -42,5 +42,5 @@ export function lerNovoRestaurante(campos: Record<string, string>): { dados: Dad
   if (!emailValido(email)) return { erro: "Confira o e-mail do dono." };
   const mesas = v("mesas") === "" ? 0 : Number(v("mesas"));
   if (!Number.isInteger(mesas) || mesas < 0 || mesas > 200) return { erro: "O número de mesas vai de 0 a 200." };
-  return { dados: { nome, slug, email, mesas, balcao: campos.balcao === "on" } };
+  return { dados: { nome, slug, email, mesas } };
 }

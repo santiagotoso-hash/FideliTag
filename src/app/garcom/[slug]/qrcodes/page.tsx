@@ -27,7 +27,7 @@ export default async function QrCodesDoGarcom({ params }: Props) {
     .from("tags")
     .select("tipo, mesa_numero, codigo_curto")
     .eq("estabelecimento_id", garcom.estabelecimentoId)
-    .in("tipo", ["mesa", "balcao"]);
+    .eq("tipo", "mesa");
   if (error) throw error;
 
   const cabecalho = await headers();

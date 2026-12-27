@@ -68,7 +68,7 @@ export async function criarRestaurante(_anterior: Credencial, form: FormData): P
   await exigirSuperadmin();
   const lido = lerNovoRestaurante(Object.fromEntries([...form].map(([k, v]) => [k, String(v)])));
   if ("erro" in lido) return { erro: lido.erro };
-  const { nome, slug, email, mesas, balcao } = lido.dados;
+  const { nome, slug, email, mesas } = lido.dados;
   const banco = db();
 
   const novo = await banco.from("estabelecimentos").insert({ nome, slug }).select("id").single();
@@ -92,7 +92,6 @@ export async function criarRestaurante(_anterior: Credencial, form: FormData): P
   }
 
   const tags = [
-    ...(balcao ? [{ estabelecimento_id: id, tipo: "balcao" }] : []),
     ...Array.from({ length: mesas }, (_, i) => ({ estabelecimento_id: id, tipo: "mesa", mesa_numero: i + 1 })),
   ];
   if (tags.length) {
@@ -188,7 +187,7 @@ export async function removerAcesso(userId: string, estabelecimentoId: string): 
   return { ok: "Acesso removido." };
 }
 
-/** Cria as mesas que faltam até o número pedido (nunca apaga) e o balcão, se ainda não houver. */
+/** Cria as mesas que faltam até o número pedido (nunca apaga). */
 export async function criarMesas(_anterior: Retorno, form: FormData): Promise<Retorno> {
   await exigirSuperadmin();
   const id = texto(form, "id");
@@ -196,11 +195,10 @@ export async function criarMesas(_anterior: Retorno, form: FormData): Promise<Re
   if (!Number.isInteger(total) || total < 0 || total > 200) return { erro: "O número de mesas vai de 0 a 200." };
   if (!(await restauranteExiste(id))) return falhou;
 
-  const atuais = await db().from("tags").select("tipo, mesa_numero").eq("estabelecimento_id", id).in("tipo", ["mesa", "balcao"]);
+  const atuais = await db().from("tags").select("tipo, mesa_numero").eq("estabelecimento_id", id).eq("tipo", "mesa");
   if (atuais.error) return falhou;
   const temMesa = new Set(atuais.data.filter((t) => t.tipo === "mesa").map((t) => t.mesa_numero));
   const novas = [
-    ...(form.get("balcao") === "on" && !atuais.data.some((t) => t.tipo === "balcao") ? [{ estabelecimento_id: id, tipo: "balcao" }] : []),
     ...Array.from({ length: total }, (_, i) => i + 1)
       .filter((n) => !temMesa.has(n))
       .map((n) => ({ estabelecimento_id: id, tipo: "mesa", mesa_numero: n })),
@@ -219,7 +217,7 @@ export async function salvarUid(_anterior: Retorno, form: FormData): Promise<Ret
   if (uid === undefined) return { erro: "O UID tem 14 caracteres (0-9 e A-F), ex.: 04A1B2C3D4E5F7." };
   if (!UUID.test(id)) return falhou;
   // Trocar o chip zera o contador: ele pertencia ao chip anterior.
-  const { data, error } = await db().from("tags").update({ uid, ultimo_contador: null }).eq("id", id).in("tipo", ["mesa", "balcao"]).select("id");
+  const { data, error } = await db().from("tags").update({ uid, ultimo_contador: null }).eq("id", id).eq("tipo", "mesa").select("id");
   if (error) return error.code === "23505" ? { erro: "Esse UID já está em outra tag." } : falhou;
   if (!data.length) return falhou;
   atualizarTela();

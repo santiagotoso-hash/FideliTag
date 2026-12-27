@@ -41,8 +41,8 @@ test("link da tag usa o espelhamento da NTAG213", () => {
 });
 
 test("novo restaurante: slug sai do nome, e-mail em minúsculas", () => {
-  const r = lerNovoRestaurante({ nome: "Bar do Zé", slug: "", email: " DONO@Bar.com ", mesas: "12", balcao: "on" });
-  assert.deepEqual(r, { dados: { nome: "Bar do Zé", slug: "bar-do-ze", email: "dono@bar.com", mesas: 12, balcao: true } });
+  const r = lerNovoRestaurante({ nome: "Bar do Zé", slug: "", email: " DONO@Bar.com ", mesas: "12" });
+  assert.deepEqual(r, { dados: { nome: "Bar do Zé", slug: "bar-do-ze", email: "dono@bar.com", mesas: 12 } });
 });
 
 test("novo restaurante recusa dados ruins", () => {
@@ -57,17 +57,17 @@ test("novo restaurante recusa dados ruins", () => {
 
 import { itensDeQr, nomeDeArquivo } from "../src/lib/qr.ts";
 
-test("QR: página primeiro, depois balcão e mesas em ordem numérica", () => {
+test("QR: página primeiro, depois as mesas em ordem numérica", () => {
   const tags = [
     { tipo: "mesa", mesa_numero: 10, codigo_curto: "aaaa1010" },
     { tipo: "mesa", mesa_numero: 2, codigo_curto: "bbbb0002" },
     { tipo: "balcao", mesa_numero: null, codigo_curto: "cccc0000" },
   ];
   const r = itensDeQr("https://x.app", "bar-do-ze", "Bar do Zé", tags);
-  assert.deepEqual(r.map((i) => i.titulo), ["Página do restaurante", "Balcão", "Mesa 2", "Mesa 10"]);
+  assert.deepEqual(r.map((i) => i.titulo), ["Página do restaurante", "Mesa 2", "Mesa 10"]);
   assert.equal(r[0].link, "https://x.app/e/bar-do-ze");
   assert.equal(r[0].legenda, "Bar do Zé");
-  assert.equal(r[3].link, "https://x.app/t/aaaa1010");
+  assert.equal(r[2].link, "https://x.app/t/aaaa1010");
 });
 
 test("QR: nunca inclui chaveiro nem UID", () => {

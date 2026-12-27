@@ -19,7 +19,6 @@ npm run dev
 Toques de exemplo (aumente o contador `c` a cada teste; são 6 dígitos hexadecimais):
 
 - Mesa 7: <http://localhost:3000/t/mesa0007?u=04A1B2C3D4E5F7&c=000001>
-- Balcão: <http://localhost:3000/t/balcao01?u=04A1B2C3D4E5F0&c=000001>
 - Chaveiro do garçom: <http://localhost:3000/c/boteco-ventania/G01> (garçom em `/garcom/boteco-ventania`, PIN 1234)
 - QR code (sem UID e contador): <http://localhost:3000/t/mesa0007>
 
@@ -63,7 +62,7 @@ continuam no banco, e `src/lib/toque.ts` já lê os parâmetros); hoje a rota `/
 ## Painel do dono
 
 Em `/painel`: aniversariantes da semana, toques por local e horário, lista e exportação de clientes, promoção com imagem (envio um a um pelo WhatsApp),
-cardápio e fidelidade, **QR codes das mesas, do balcão e da página** (baixar em PNG para imprimir ou SVG para gráfica; o garçom tem os mesmos em `/garcom/<slug>/qrcodes`); em Ajustes, logomarca, foto, dados, links e senha. Não há cadastro público; a LitoCode cria cada acesso:
+cardápio e fidelidade, **QR codes das mesas e da página** (baixar em PNG para imprimir ou SVG para gráfica; o garçom tem os mesmos em `/garcom/<slug>/qrcodes`); em Ajustes, logomarca, foto, dados, links e senha. Não há cadastro público; a LitoCode cria cada acesso:
 
 ```bash
 npm run criar-dono -- dono@bar.com boteco-ventania   # mostra a senha uma única vez
@@ -75,7 +74,7 @@ Em `/admin`, só para a equipe da LitoCode (tabela `superadmins`; donos de bar n
 
 - **Restaurantes:** lista com clientes, carimbos dos últimos 30 dias, acessos e último toque.
 - **Novo restaurante:** nome, endereço da página (`/e/<slug>`), e-mail do dono e quantidade de mesas. Cria o restaurante, o login do dono
-  (senha provisória mostrada uma única vez) e as tags de mesa e balcão.
+  (senha provisória mostrada uma única vez) e as tags de mesa.
 - **Página do restaurante:** renomear, desativar/reativar (sai do ar sem apagar nada), acessos ao painel (criar, nova senha, remover; vários por
   restaurante, para dono e supervisores) e tags (criar as que faltam, link para gravar, QR code, UID).
 - **Administradores:** quem mais tem acesso ao `/admin` (criar, nova senha, remover). A própria senha se troca em **Minha senha** (`/admin/conta`).
@@ -139,7 +138,7 @@ Em `/admin` → restaurante, o botão **Entrar no painel do dono** abre o painel
 
 ## Restaurante de demonstração
 
-`node --env-file=<arquivo com SUPABASE_URL e SUPABASE_SECRET_KEY> scripts/criar-demo.mjs` cria o restaurante fictício **Cantina Sol & Brasa** (`/e/cantina-sol-e-brasa`): capa e logomarca (em `scripts/demo/`), cardápio completo, 8 mesas e balcão, um supervisor (`supervisor@solebrasa.test`, senha gerada e mostrada uma vez) e 12 clientes com visitas e carimbos. Não altera nada que já exista (para se o endereço estiver em uso). Para remover: apague o restaurante em /admin ou pelo banco.
+`node --env-file=<arquivo com SUPABASE_URL e SUPABASE_SECRET_KEY> scripts/criar-demo.mjs` cria o restaurante fictício **Cantina Sol & Brasa** (`/e/cantina-sol-e-brasa`): capa e logomarca (em `scripts/demo/`), cardápio completo, 8 mesas, um supervisor (`supervisor@solebrasa.test`, senha gerada e mostrada uma vez) e 12 clientes com visitas e carimbos. Não altera nada que já exista (para se o endereço estiver em uso). Para remover: apague o restaurante em /admin ou pelo banco.
 
 ## Avisos no painel
 

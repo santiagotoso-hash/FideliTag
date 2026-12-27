@@ -8,7 +8,7 @@ export default async function PaginaQrCodes() {
   const { banco } = await exigirEstabelecimento();
   const [bar, tags] = await Promise.all([
     banco.from("estabelecimentos").select("slug, nome").single(),
-    banco.from("tags").select("tipo, mesa_numero, codigo_curto").in("tipo", ["mesa", "balcao"]),
+    banco.from("tags").select("tipo, mesa_numero, codigo_curto").eq("tipo", "mesa"),
   ]);
   if (bar.error) throw bar.error;
   if (tags.error) throw tags.error;

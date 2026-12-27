@@ -1,5 +1,5 @@
 // Cria o restaurante fictício "Cantina Sol & Brasa" para demonstração: capa, logomarca, cardápio completo,
-// mesas/balcão, um login de supervisor e alguns clientes com carimbos. Uso:
+// mesas, um login de supervisor e alguns clientes com carimbos. Uso:
 //   node --env-file=<arquivo com SUPABASE_URL e SUPABASE_SECRET_KEY> scripts/criar-demo.mjs
 // Não mexe em nada que já exista: se o endereço já estiver em uso, para. A senha do supervisor só aparece aqui, uma vez.
 import { randomBytes, randomUUID } from "node:crypto";
@@ -176,11 +176,11 @@ for (const [caminho, arquivo, tipo] of [
   if (error) await desfazer(error.message);
 }
 
-// Mesas e balcão
-const tags = [{ estabelecimento_id: id, tipo: "balcao" }, ...Array.from({ length: 8 }, (_, i) => ({ estabelecimento_id: id, tipo: "mesa", mesa_numero: i + 1 }))];
+// Mesas
+const tags = Array.from({ length: 8 }, (_, i) => ({ estabelecimento_id: id, tipo: "mesa", mesa_numero: i + 1 }));
 const inseridas = await banco.from("tags").insert(tags).select("id, tipo");
 if (inseridas.error) await desfazer(inseridas.error.message);
-const balcao = inseridas.data.find((t) => t.tipo === "balcao").id;
+const mesa1 = inseridas.data[0].id;
 
 // Supervisor
 const senha = randomBytes(9).toString("base64url");
@@ -216,7 +216,7 @@ for (const [nome, n, anivDias, aceita, antes, resgatou, depois] of CLIENTES) {
   const dias = Array.from({ length: total }, (_, i) => 2 + (total - 1 - i) * passo);
   for (const [i, atras] of dias.entries()) {
     const quando = diaDe(atras).toISOString();
-    const toque = await banco.from("toques").insert({ tag_id: balcao, cliente_id: c.data.id, valido: true, criado_em: quando }).select("id").single();
+    const toque = await banco.from("toques").insert({ tag_id: mesa1, cliente_id: c.data.id, valido: true, criado_em: quando }).select("id").single();
     if (toque.error) await desfazer(toque.error.message);
     const carimbo = await banco.from("carimbos").insert({ cliente_id: c.data.id, estabelecimento_id: id, toque_id: toque.data.id, criado_em: quando, dia: quando.slice(0, 10) });
     if (carimbo.error) await desfazer(carimbo.error.message);

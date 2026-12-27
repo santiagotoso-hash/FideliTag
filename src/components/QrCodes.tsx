@@ -91,7 +91,7 @@ export default function QrCodes({ itens, arquivo }: { itens: ItemQr[]; arquivo: 
       <h2>QR codes para os clientes</h2>
       <div className="caixa">
         <p className="suave">
-          O cliente aponta a câmera do celular e abre a página do restaurante. O QR da mesa e do balcão conta como toque, mas <b>não vale carimbo</b>: o
+          O cliente aponta a câmera do celular e abre a página do restaurante. O QR da mesa conta como toque, mas <b>não vale carimbo</b>: o
           carimbo vem do chaveiro, com a aprovação do garçom. PNG é para imprimir; SVG é para gráfica (não perde qualidade).
         </p>
         <ul className="lista">

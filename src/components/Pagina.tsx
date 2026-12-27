@@ -129,7 +129,7 @@ export default function Pagina({ estabelecimento: e, cliente, local, chaveiro, l
             </span>
             <span>
               <b>Chamar no WhatsApp</b>
-              <small>{local?.tipo === "mesa" ? `Mensagem já sai com a mesa ${local.numero}` : "Garçom, conta ou reserva"}</small>
+              {local?.tipo === "mesa" && <small>Mensagem já sai com a mesa {local.numero}</small>}
             </span>
             <span className="go">›</span>
           </a>

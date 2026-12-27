@@ -61,13 +61,12 @@ export default async function Recepcao({ params }: Props) {
 
   return (
     <div className="painel">
-      <header className="barra">
+      <header className="barra barra-recepcao">
         <div className="topo">
           <h1 className="com-marca">
             {marca}
             <span>Recepção</span>
           </h1>
-          <span>{pessoa.nome}</span>
           <form action={sairGarcom}>
             <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="destino" value="recepcao" />

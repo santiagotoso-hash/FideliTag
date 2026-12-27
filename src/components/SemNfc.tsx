@@ -20,7 +20,7 @@ export default function SemNfc({ slug }: { slug: string }) {
       <input type="hidden" name="slug" value={slug} />
       <label htmlFor="codigo">Código escrito no chaveiro do garçom</label>
       <input id="codigo" name="codigo" placeholder="G01" maxLength={8} autoCapitalize="characters" autoComplete="off" required />
-      <p className="note" role="alert">
+      <p className="erro-codigo" role="alert">
         {erro}
       </p>
       <button className="big" disabled={enviando}>

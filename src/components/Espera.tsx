@@ -52,7 +52,7 @@ export default function Espera({ pedido, nome, meta, premio, inicial }: Props) {
       )}
       {estado.status === "expirado" && <p>Encoste no chaveiro outra vez.</p>}
       {estado.status === "recusado" && <p>Fale com o garçom se achar que foi engano.</p>}
-      <Fidelidade carimbos={estado.carimbos} meta={meta} premio={premio} codigo={estado.codigo} />
+      <Fidelidade carimbos={estado.carimbos} meta={meta} premio={premio} codigo={estado.codigo} novo={estado.status === "aprovado"} />
     </div>
   );
 }

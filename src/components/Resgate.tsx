@@ -35,7 +35,7 @@ export default function Resgate({ slug, como, premio }: { slug: string; como: "g
           procurar();
         }}
       >
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Código de 4 dígitos, nome ou WhatsApp" aria-label="Buscar prêmio" />
+        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Código, nome ou WhatsApp" aria-label="Buscar prêmio" />
         <button className="acao">Buscar</button>
       </form>
       <p className="certo" role="status">

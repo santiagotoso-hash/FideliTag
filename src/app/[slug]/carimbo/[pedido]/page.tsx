@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Espera from "@/components/Espera";
 import Fidelidade from "@/components/Fidelidade";
 import { buscarCliente, buscarEstabelecimento, clienteDoAparelho } from "@/lib/dados";
+import { urlImagem } from "@/lib/imagem";
 import { cookieCliente } from "@/lib/sessao";
 import { db } from "@/lib/supabase";
 
@@ -24,6 +25,9 @@ export default async function TelaDoCarimbo({ params }: { params: Promise<{ slug
 
   const token = (await cookies()).get(cookieCliente(slug))?.value;
   const cartao = await buscarCliente(bar.id, token);
+  const logo = urlImagem(bar.logo_path);
+  // A marca da casa no topo: o cliente sabe onde está e o garçom confere a tela.
+  const marca = logo ? <img className="logo" src={logo} alt={bar.nome} /> : <p className="casa">{bar.nome}</p>;
   const voltar = (
     <p>
       <Link href={`/e/${slug}`}>Voltar para a página da casa</Link>
@@ -34,6 +38,7 @@ export default async function TelaDoCarimbo({ params }: { params: Promise<{ slug
   if (aviso) {
     return (
       <main className="texto carimbo">
+        {marca}
         <h1>{aviso.titulo}</h1>
         <p>{aviso.texto}</p>
         {cartao && pedido !== "desativado" && (
@@ -52,6 +57,7 @@ export default async function TelaDoCarimbo({ params }: { params: Promise<{ slug
   if (!cliente || !cartao || !dono?.data) {
     return (
       <main className="texto carimbo">
+        {marca}
         <h1>Pedido não encontrado</h1>
         <p>Encoste o celular no chaveiro do garçom outra vez.</p>
         {voltar}
@@ -61,6 +67,7 @@ export default async function TelaDoCarimbo({ params }: { params: Promise<{ slug
 
   return (
     <main className="texto carimbo">
+      {marca}
       <Espera pedido={pedido} nome={cartao.nome} meta={bar.meta_fidelidade} premio={bar.premio} inicial={cartao.carimbos} />
       {voltar}
     </main>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { cadastrar } from "@/app/e/[slug]/actions";
 import { mascararWhatsApp } from "@/lib/cadastro";
 import Capa from "./fila/Capa";
@@ -13,10 +13,17 @@ type Props = { slug: string; nome: string; meta: number; rotulo: string | null; 
 export default function Cadastro({ slug, nome, meta, rotulo, chaveiro, logo, foto, aoPular }: Props) {
   const [resultado, enviar, enviando] = useActionState(cadastrar, null);
   const [zap, setZap] = useState("");
+  const form = useRef<HTMLFormElement>(null);
+  // Leva a pessoa direto ao campo que precisa de correção.
+  useEffect(() => {
+    if (!resultado?.campo) return;
+    const campo = resultado.campo === "aniversario" ? "dia" : resultado.campo;
+    form.current?.querySelector<HTMLElement>(`[name="${campo}"]`)?.focus();
+  }, [resultado]);
   const ruim = (campo: string) => (resultado?.campo === campo ? "bad" : undefined);
 
   return (
-    <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gNome">
+    <div className="gate entrada cadastro" role="dialog" aria-modal="true" aria-labelledby="gNome">
       <div className="gbox">
         {rotulo && (
           <div>
@@ -31,8 +38,8 @@ export default function Cadastro({ slug, nome, meta, rotulo, chaveiro, logo, fot
           <li>Prêmio na {meta}ª visita</li>
           <li>Mimo no seu aniversário</li>
         </ul>
-        <p className="note">Nome, WhatsApp e aniversário são obrigatórios.</p>
         <form
+          ref={form}
           className="frm"
           noValidate
           action={enviar}

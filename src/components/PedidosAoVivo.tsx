@@ -46,6 +46,13 @@ export default function PedidosAoVivo({ slug, meta, como }: { slug: string; meta
     });
   }, []);
 
+  // O aviso de uma decisão some sozinho; o de sessão encerrada fica.
+  useEffect(() => {
+    if (!aviso || aviso.startsWith("Sua sessão")) return;
+    const some = setTimeout(() => setAviso(""), 4000);
+    return () => clearTimeout(some);
+  }, [aviso]);
+
   const atualizar = useCallback(async () => {
     try {
       const r = await fetch(`/api/pedidos?${consulta}`, { cache: "no-store" });
@@ -95,7 +102,7 @@ export default function PedidosAoVivo({ slug, meta, como }: { slug: string; meta
           Ativar som e vibração
         </button>
       )}
-      <p className="certo" role="status">
+      <p className={aviso === MENSAGENS.aprovado ? "certo" : "neutro"} role="status">
         {aviso}
       </p>
       {pedidos.length === 0 && <p className="suave">Nenhum pedido agora. Deixe esta tela aberta.</p>}

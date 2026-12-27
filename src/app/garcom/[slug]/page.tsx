@@ -56,13 +56,15 @@ export default async function Garcom({ params }: Props) {
   return (
     <div className="painel">
       <header className="barra">
-        <h1>{garcom.nome}</h1>
-        {(await configFila(bar.id)) && <Link href={`/garcom/${slug}/fila`}>Fila</Link>}
-        <Link href={`/garcom/${slug}/qrcodes`}>QR codes</Link>
-        <form action={sairGarcom}>
-          <input type="hidden" name="slug" value={slug} />
-          <button>Sair</button>
-        </form>
+        <div className="topo">
+          <h1>{garcom.nome}</h1>
+          {(await configFila(bar.id)) && <Link href={`/garcom/${slug}/fila`}>Fila</Link>}
+          <Link href={`/garcom/${slug}/qrcodes`}>QR codes</Link>
+          <form action={sairGarcom}>
+            <input type="hidden" name="slug" value={slug} />
+            <button>Sair</button>
+          </form>
+        </div>
       </header>
       <h2>Pedidos de carimbo</h2>
       <PedidosAoVivo slug={slug} meta={bar.meta_fidelidade} como="garcom" />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { entrarNaFila } from "@/app/e/[slug]/fila/actions";
 import { mascararWhatsApp } from "@/lib/cadastro";
+import { liberarSom } from "@/lib/som";
 
 type Props = { slug: string; nome: string; logo: string | null; esperando: number; aberta: boolean; exigirCodigo: boolean; maxPessoas: number };
 
@@ -30,6 +31,7 @@ export default function EntradaFila({ slug, nome, logo, esperando, aberta, exigi
             // Envio manual para o React não limpar os campos quando há erro.
             onSubmit={(ev) => {
               ev.preventDefault();
+              liberarSom(); // este toque libera o alerta da página ao vivo
               const dados = new FormData(ev.currentTarget);
               startTransition(() => enviar(dados));
             }}

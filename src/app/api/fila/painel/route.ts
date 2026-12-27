@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { atorDaRequisicao } from "@/lib/ator";
 import { lerEntrada } from "@/lib/fila";
+import { avisarCliente } from "@/lib/fila-avisos";
 import { configFila } from "@/lib/fila-servidor";
 import { novoToken } from "@/lib/sessao";
 import { db } from "@/lib/supabase";
@@ -46,6 +47,13 @@ export async function POST(request: NextRequest) {
     if (!UUID.test(id)) return erro("Pedido inválido.", 400);
     const { data, error } = await banco.rpc("fila_acao", { p_estab, p_entrada: id, p_acao: acao, p_por: ator.garcomId ?? "dono" });
     if (error) throw error;
+    // O aviso sai depois da resposta: se falhar, a chamada continua valendo.
+    if (acao === "chamar" && data === "ok") {
+      after(async () => {
+        const { data: chamada } = await banco.from("fila_chamadas").select("id").eq("entrada_id", id).is("resultado", null).maybeSingle();
+        if (chamada) await avisarCliente(chamada.id);
+      });
+    }
     return NextResponse.json({ resultado: data }, { status: data === "ok" ? 200 : data === "nao_encontrado" ? 404 : 409 });
   }
   if (acao === "abrir" || acao === "fechar") {

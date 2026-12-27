@@ -116,3 +116,5 @@ button,a.btn{font:inherit;color:inherit}
 .contador button{min-height:56px;border:0;border-radius:12px;background:#fff;color:#1a1414;font-size:28px;cursor:pointer}
 .contador button:disabled{opacity:.4}
 .contador output{font:400 32px var(--titulo),Impact,sans-serif}
+.vivo.piscando{animation:piscar 1.6s ease-in-out infinite}
+@keyframes piscar{50%{background:#1f8a46}}

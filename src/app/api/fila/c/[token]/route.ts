@@ -17,6 +17,12 @@ export async function POST(request: NextRequest, { params }: Props) {
   if (!TOKEN.test(token) || !["visto", "vindo", "desistir"].includes(acao)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 400 });
   const { data, error } = await db().rpc("fila_cliente", { p_token: token, p_acao: acao });
   if (error) throw error;
+  if (data === "ok" && acao !== "desistir") {
+    const estado = await estadoDaFila(token);
+    if (estado?.chamada) {
+      await db().from("fila_avisos").update({ status: "visto" }).eq("chamada_id", estado.chamada.id).eq("canal", "app");
+    }
+  }
   const status = data === "ok" ? 200 : data === "nao_encontrado" || data === "desligado" ? 404 : 409;
   return NextResponse.json({ resultado: data }, { status });
 }

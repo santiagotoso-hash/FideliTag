@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useTelaAcesa } from "@/lib/manter-tela";
+import { alertar, liberarSom } from "@/lib/som";
 
 type Grupo = {
   id: string;
@@ -44,6 +46,8 @@ export default function PainelFila({ slug, como }: { slug: string; como: "garcom
   const [mantidos, setMantidos] = useState<string[]>([]);
   const [ocupado, setOcupado] = useState(false);
   const diferenca = useRef(0);
+  const [som, setSom] = useState(false);
+  const avisados = useRef(new Set<string>());
   const url = `/api/fila/painel?slug=${slug}&como=${como}`;
 
   const atualizar = useCallback(async () => {
@@ -77,6 +81,21 @@ export default function PainelFila({ slug, como }: { slug: string; como: "garcom
     const some = setTimeout(() => setDesfazer(null), 8000);
     return () => clearTimeout(some);
   }, [desfazer]);
+
+  useTelaAcesa(som);
+
+  // Um alerta quando cada prazo vence (o +3 min cria um prazo novo).
+  useEffect(() => {
+    let novo = false;
+    for (const g of painel?.grupos ?? []) {
+      const chave = `${g.id}:${g.prazo_em}`;
+      if (g.prazo_em && Date.parse(g.prazo_em) <= agora && !avisados.current.has(chave)) {
+        avisados.current.add(chave);
+        novo = true;
+      }
+    }
+    if (novo) alertar();
+  }, [painel, agora]);
 
   const enviar = async (corpo: Record<string, string>) => {
     setOcupado(true);
@@ -117,6 +136,19 @@ export default function PainelFila({ slug, como }: { slug: string; como: "garcom
 
   return (
     <div className="espera">
+      {!som && (
+        <button
+          type="button"
+          className="acao ligar-som"
+          onClick={() => {
+            liberarSom();
+            alertar();
+            setSom(true);
+          }}
+        >
+          Ativar som do alerta de prazo
+        </button>
+      )}
       <div className="caixa linha">
         <b>{painel.aberta ? "Fila aberta" : "Fila fechada"}</b>
         <span className="suave">

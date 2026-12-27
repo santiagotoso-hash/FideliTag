@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Cardapio from "@/components/Cardapio";
 import Folha from "@/components/Folha";
 import type { EstadoFila } from "@/lib/fila-servidor";
+import { useTelaAcesa } from "@/lib/manter-tela";
+import { alertar, liberarSom, somLiberado } from "@/lib/som";
 import type { Categoria } from "@/lib/tipos";
 
 type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila };
@@ -23,6 +25,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial }: Props) 
   const [menu, setMenu] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [erro, setErro] = useState("");
+  const [mudo, setMudo] = useState(false);
   const diferenca = useRef(0);
   const vista = useRef("");
 
@@ -84,6 +87,20 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial }: Props) 
   const restante = chamada ? Date.parse(chamada.prazo_em) - agora : 0;
   const espera = Math.max(0, Math.floor((agora - Date.parse(estado.entrou_em)) / 60_000));
 
+  useTelaAcesa(ativo);
+
+  // Repete o alerta até o cliente responder ou o prazo acabar.
+  const chamando = status === "chamado" && !!chamada && !chamada.vindo && restante > 0;
+  useEffect(() => {
+    if (!chamando) return;
+    alertar();
+    const repete = setInterval(alertar, 3000);
+    return () => clearInterval(repete);
+  }, [chamando, chamada?.id]);
+
+  // Página reaberta: o navegador bloqueia o áudio até um toque.
+  useEffect(() => setMudo(!somLiberado()), [agora]);
+
   const sair = saindo ? (
     <div className="confirmar">
       <p>Sair mesmo da fila? Você perde o seu lugar.</p>
@@ -101,12 +118,24 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial }: Props) 
   );
 
   return (
-    <main className="gate vivo">
+    <main className={chamando ? "gate vivo piscando" : "gate vivo"}>
       <div className="gbox">
         {semRede && (
           <p className="semrede" role="status">
             Sem conexão. Tentando reconectar…
           </p>
+        )}
+        {ativo && mudo && !encerrada && (
+          <button
+            className="gsec"
+            onClick={() => {
+              liberarSom();
+              alertar();
+              setMudo(false);
+            }}
+          >
+            Ativar som
+          </button>
         )}
         {encerrada ? (
           <>

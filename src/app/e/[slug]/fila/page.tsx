@@ -27,6 +27,7 @@ export default async function Entrada({ params }: Props) {
       slug={slug}
       nome={bar.nome}
       logo={urlImagem(bar.logo_path)}
+      foto={urlImagem(bar.foto_path)}
       esperando={await gruposEsperando(bar.id)}
       aberta={config.aberta}
       exigirCodigo={config.exigir_codigo}

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Cardapio from "@/components/Cardapio";
 import Folha from "@/components/Folha";
+import Capa from "@/components/fila/Capa";
 import type { EstadoFila } from "@/lib/fila-servidor";
 import { useTelaAcesa } from "@/lib/manter-tela";
 import { alertar, liberarSom, somLiberado } from "@/lib/som";
 import type { Categoria } from "@/lib/tipos";
 
-type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila };
+type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila; alerta: boolean; logo: string | null; foto: string | null };
 
 const relogio = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -17,7 +18,7 @@ const relogio = (ms: number) => {
 };
 
 /** Página do cliente: consulta a própria entrada a cada 3 s. O prazo vem do servidor; o relógio do aparelho só exibe. */
-export default function AoVivo({ slug, token, nome, cardapio, inicial }: Props) {
+export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, logo, foto }: Props) {
   const [estado, setEstado] = useState(inicial);
   const [agora, setAgora] = useState(() => Date.parse(inicial.agora));
   const [semRede, setSemRede] = useState(false);
@@ -90,7 +91,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial }: Props) 
   useTelaAcesa(ativo);
 
   // Repete o alerta até o cliente responder ou o prazo acabar.
-  const chamando = status === "chamado" && !!chamada && !chamada.vindo && restante > 0;
+  const chamando = alerta && status === "chamado" && !!chamada && !chamada.vindo && restante > 0;
   useEffect(() => {
     if (!chamando) return;
     alertar();
@@ -120,12 +121,13 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial }: Props) 
   return (
     <main className={chamando ? "gate vivo piscando" : "gate vivo"}>
       <div className="gbox">
+        <Capa foto={foto} logo={logo} nome={nome} />
         {semRede && (
           <p className="semrede" role="status">
             Sem conexão. Tentando reconectar…
           </p>
         )}
-        {ativo && mudo && !encerrada && (
+        {alerta && ativo && mudo && !encerrada && (
           <button
             className="gsec"
             onClick={() => {

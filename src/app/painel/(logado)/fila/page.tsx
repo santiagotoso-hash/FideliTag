@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import PainelFila from "@/components/fila/PainelFila";
 import { exigirEstabelecimento } from "@/lib/auth";
@@ -13,6 +14,9 @@ export default async function Fila() {
   return (
     <>
       <h2>Fila de espera</h2>
+      <p>
+        <Link href="/painel/fila/ajustes">Configurações e QR code da fila</Link>
+      </p>
       <PainelFila slug={data.slug} como="dono" />
     </>
   );

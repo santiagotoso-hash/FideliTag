@@ -18,7 +18,7 @@ type Grupo = {
   visto_em: string | null;
   vindo_em: string | null;
 };
-type Painel = { agora: string; aberta: boolean; ausencias_limite: number; codigo: string | null; grupos: Grupo[] };
+type Painel = { agora: string; aberta: boolean; ausencias_limite: number; codigo: string | null; extra_min: number; whatsapp: boolean; grupos: Grupo[] };
 
 const MENSAGENS: Record<string, string> = {
   mudou: "Esse grupo já mudou. A lista foi atualizada.",
@@ -117,6 +117,27 @@ export default function PainelFila({ slug, como }: { slug: string; como: "garcom
   const agir = async (g: Grupo, acao: string) => {
     setDesfazer(null);
     if ((await enviar({ acao, id: g.id })) && DESFAZIVEIS[acao]) setDesfazer({ id: g.id, texto: `${g.nome}: ${DESFAZIVEIS[acao]}` });
+  };
+
+  const whatsapp = async (g: Grupo) => {
+    // A janela abre já no toque; depois da resposta o navegador bloquearia.
+    const janela = window.open("", "_blank");
+    setAviso("");
+    try {
+      const r = await fetch(url, { method: "POST", body: JSON.stringify({ acao: "whatsapp", id: g.id }), signal: AbortSignal.timeout(8000) });
+      const { url: destino, erro } = await r.json();
+      if (!destino) {
+        janela?.close();
+        return setAviso(erro ?? "Não deu para abrir o WhatsApp.");
+      }
+      if (janela) {
+        janela.opener = null;
+        janela.location.href = destino;
+      } else window.location.href = destino;
+    } catch {
+      janela?.close();
+      setAviso("Sem conexão. Tente de novo.");
+    }
   };
 
   const cadastrar = async (ev: FormEvent<HTMLFormElement>) => {
@@ -223,11 +244,16 @@ export default function PainelFila({ slug, como }: { slug: string; como: "garcom
                     Chegou
                   </button>
                   <button disabled={ocupado || !!g.extra_usado} onClick={() => agir(g, "mais_tempo")}>
-                    +3 min
+                    +{painel.extra_min} min
                   </button>
                   <button disabled={ocupado} onClick={() => agir(g, "nao_veio")}>
                     Não veio
                   </button>
+                  {painel.whatsapp && g.tem_whatsapp && (
+                    <button disabled={vencido} onClick={() => whatsapp(g)}>
+                      Enviar WhatsApp
+                    </button>
+                  )}
                 </>
               ) : (
                 <button className="ir" disabled={ocupado} onClick={() => agir(g, "chamar")}>

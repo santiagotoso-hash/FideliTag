@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
+import Capa from "./Capa";
 import { entrarNaFila } from "@/app/e/[slug]/fila/actions";
 import { mascararWhatsApp } from "@/lib/cadastro";
 import { liberarSom } from "@/lib/som";
 
-type Props = { slug: string; nome: string; logo: string | null; esperando: number; aberta: boolean; exigirCodigo: boolean; maxPessoas: number };
+type Props = { slug: string; nome: string; logo: string | null; foto: string | null; esperando: number; aberta: boolean; exigirCodigo: boolean; maxPessoas: number };
 
-export default function EntradaFila({ slug, nome, logo, esperando, aberta, exigirCodigo, maxPessoas }: Props) {
+export default function EntradaFila({ slug, nome, logo, foto, esperando, aberta, exigirCodigo, maxPessoas }: Props) {
   const [resultado, enviar, enviando] = useActionState(entrarNaFila, null);
   const [zap, setZap] = useState("");
   const [pessoas, setPessoas] = useState(2);
@@ -17,7 +18,7 @@ export default function EntradaFila({ slug, nome, logo, esperando, aberta, exigi
   return (
     <main className="gate">
       <div className="gbox">
-        {logo && <img className="logo" src={logo} alt="" />}
+        <Capa foto={foto} logo={logo} nome={nome} />
         <h1>{nome}</h1>
         <p>{esperando === 0 ? "Ninguém esperando agora." : esperando === 1 ? "1 grupo esperando." : `${esperando} grupos esperando.`}</p>
 

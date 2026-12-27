@@ -85,15 +85,15 @@ function Linha({ item, arquivo }: { item: ItemQr; arquivo: string }) {
 }
 
 /** Lista de QR codes com Ver / Baixar PNG (imprimir) / Baixar SVG (gráfica). Gera tudo no aparelho. */
-export default function QrCodes({ itens, arquivo }: { itens: ItemQr[]; arquivo: string }) {
+export default function QrCodes({ itens, arquivo, titulo, explicacao }: { itens: ItemQr[]; arquivo: string; titulo?: string; explicacao?: string }) {
   return (
     <>
-      <h2>QR codes para os clientes</h2>
+      <h2>{titulo ?? "QR codes para os clientes"}</h2>
       <div className="caixa">
-        <p className="suave">
+        {explicacao ? <p className="suave">{explicacao}</p> : <p className="suave">
           O cliente aponta a câmera do celular e abre a página do restaurante. O QR da mesa conta como toque, mas <b>não vale carimbo</b>: o
           carimbo vem do chaveiro, com a aprovação do garçom. PNG é para imprimir; SVG é para gráfica (não perde qualidade).
-        </p>
+        </p>}
         <ul className="lista">
           {itens.map((item) => (
             <Linha key={item.id} item={item} arquivo={arquivo} />

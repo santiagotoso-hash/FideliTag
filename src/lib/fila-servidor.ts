@@ -8,7 +8,7 @@ export const TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
 export async function configFila(estabelecimentoId: string) {
   const { data, error } = await db()
     .from("fila_config")
-    .select("modulo_ativo, aberta, exigir_codigo, max_pessoas")
+    .select("modulo_ativo, aberta, prazo_min, extra_min, ausencias_limite, max_pessoas, exigir_codigo, canal_app, canal_whatsapp_manual")
     .eq("estabelecimento_id", estabelecimentoId)
     .maybeSingle();
   if (error) throw error;

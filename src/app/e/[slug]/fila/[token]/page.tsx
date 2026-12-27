@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AoVivo from "@/components/fila/AoVivo";
 import { buscarEstabelecimento } from "@/lib/dados";
-import { estadoDaFila, TOKEN } from "@/lib/fila-servidor";
+import { configFila, estadoDaFila, TOKEN } from "@/lib/fila-servidor";
+import { urlImagem } from "@/lib/imagem";
 import { db } from "@/lib/supabase";
 
 type Props = { params: Promise<{ slug: string; token: string }> };
@@ -18,6 +19,7 @@ export default async function MinhaVez({ params }: Props) {
   if (error) throw error;
   const estado = data && (await estadoDaFila(token));
   if (!estado) notFound();
+  const config = await configFila(bar.id);
 
-  return <AoVivo slug={slug} token={token} nome={bar.nome} cardapio={bar.cardapio} inicial={estado} />;
+  return <AoVivo slug={slug} token={token} nome={bar.nome} cardapio={bar.cardapio} inicial={estado} alerta={config?.canal_app ?? true} logo={urlImagem(bar.logo_path)} foto={urlImagem(bar.foto_path)} />;
 }

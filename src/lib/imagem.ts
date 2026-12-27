@@ -13,5 +13,9 @@ export function formatoDaImagem(b: Uint8Array): "png" | "jpeg" | "webp" | null {
 }
 
 export function urlImagem(caminho: string | null): string | null {
-  return caminho ? `${process.env.SUPABASE_URL}/storage/v1/object/public/imagens/${caminho}` : null;
+  if (!caminho) return null;
+  // Banco local: o celular não alcança "127.0.0.1", então a imagem passa pelo próprio site (ver app/storage).
+  const base = process.env.SUPABASE_URL ?? "";
+  const local = /^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(base);
+  return `${local ? "" : base}/storage/v1/object/public/imagens/${caminho}`;
 }

@@ -20,3 +20,32 @@ export function lerEntrada(campos: Record<string, string>, origem: OrigemFila) {
 
   return { dados: { nome, whatsapp, pessoas } } as const;
 }
+
+/** Mensagem do WhatsApp manual. `restanteMs` é o tempo que falta no momento do envio. */
+export function mensagemFila(d: { nome: string; pessoas: number; restaurante: string; restanteMs: number; link: string }): string {
+  const minutos = Math.max(1, Math.ceil(d.restanteMs / 60_000));
+  return (
+    `Oi, ${d.nome}! Sua mesa para ${d.pessoas} ${d.pessoas === 1 ? "pessoa" : "pessoas"} no ${d.restaurante} está pronta. ` +
+    `Você tem ${minutos} ${minutos === 1 ? "minuto" : "minutos"} para chegar à recepção. Está vindo ou quer desistir? Responda aqui: ${d.link}`
+  );
+}
+
+/** Valida o formulário de configurações do dono. */
+export function lerConfigFila(campos: Record<string, string>) {
+  const numeros = [
+    ["prazo_min", "O prazo para chegar", 1, 60],
+    ["extra_min", "O tempo extra", 1, 30],
+    ["ausencias_limite", "O número de ausências", 1, 10],
+    ["max_pessoas", "O máximo de pessoas", 1, 50],
+  ] as const;
+  const lidos = {} as Record<(typeof numeros)[number][0], number>;
+  for (const [campo, rotulo, min, max] of numeros) {
+    const n = Number((campos[campo] ?? "").trim());
+    if (!Number.isInteger(n) || n < min || n > max) return { erro: `${rotulo} vai de ${min} a ${max}.` } as const;
+    lidos[campo] = n;
+  }
+  const marcado = (k: string) => campos[k] === "on";
+  return {
+    dados: { ...lidos, exigir_codigo: marcado("exigir_codigo"), canal_app: marcado("canal_app"), canal_whatsapp_manual: marcado("canal_whatsapp_manual") },
+  } as const;
+}

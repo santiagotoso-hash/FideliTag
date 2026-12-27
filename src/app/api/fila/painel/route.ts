@@ -1,12 +1,38 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { atorDaRequisicao } from "@/lib/ator";
-import { lerEntrada } from "@/lib/fila";
+import { lerEntrada, mensagemFila } from "@/lib/fila";
 import { avisarCliente } from "@/lib/fila-avisos";
 import { configFila } from "@/lib/fila-servidor";
 import { novoToken } from "@/lib/sessao";
 import { db } from "@/lib/supabase";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Monta o link do wa.me de um grupo chamado. Registra como "aberto": não há como saber se foi enviado. */
+async function abrirWhatsapp(request: NextRequest, estabelecimentoId: string, entradaId: string) {
+  const banco = db();
+  const { data, error } = await banco
+    .from("fila_entradas")
+    .select("nome, pessoas, token, clientes(whatsapp), estabelecimentos!inner(nome, slug), fila_chamadas(id, prazo_em, resultado)")
+    .eq("id", entradaId)
+    .eq("estabelecimento_id", estabelecimentoId)
+    .eq("status", "chamado")
+    .maybeSingle();
+  if (error) throw error;
+  const chamada = data?.fila_chamadas.find((c) => c.resultado === null);
+  const zap = (data?.clientes as unknown as { whatsapp: string } | null)?.whatsapp;
+  if (!data || !chamada || !zap) return erro("Esse grupo já mudou.", 409);
+  const restanteMs = Date.parse(chamada.prazo_em) - Date.now();
+  if (restanteMs <= 0) return erro("O prazo já venceu. Use +tempo ou fale com o cliente.", 409);
+
+  const bar = data.estabelecimentos as unknown as { nome: string; slug: string };
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const link = `${request.headers.get("x-forwarded-proto") ?? "https"}://${host}/e/${bar.slug}/fila/${data.token}`;
+  const mensagem = mensagemFila({ nome: data.nome, pessoas: data.pessoas, restaurante: bar.nome, restanteMs, link });
+  const registro = await banco.from("fila_avisos").insert({ chamada_id: chamada.id, canal: "whatsapp_manual", status: "aberto" });
+  if (registro.error) console.error("fila_avisos:", registro.error.code);
+  return NextResponse.json({ resultado: "ok", url: `https://wa.me/${zap}?text=${encodeURIComponent(mensagem)}` }, { headers: { "Cache-Control": "no-store" } });
+}
+
 const DO_GRUPO = ["chamar", "chegou", "nao_veio", "remover", "mais_tempo", "desfazer"];
 const erro = (mensagem: string, status: number) => NextResponse.json({ erro: mensagem }, { status });
 
@@ -31,16 +57,22 @@ export async function GET(request: NextRequest) {
     if (r.error) throw r.error;
     codigo = r.data as string;
   }
-  return NextResponse.json({ ...(painel.data as object), codigo }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ...(painel.data as object), codigo, extra_min: config.extra_min, whatsapp: config.canal_whatsapp_manual }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: NextRequest) {
-  const { ator, resposta } = await acesso(request);
+  const { ator, config, resposta } = await acesso(request);
   if (resposta) return resposta;
   const corpo = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const acao = String(corpo?.acao ?? "");
   const banco = db();
   const p_estab = ator.estabelecimentoId;
+
+  if (acao === "whatsapp") {
+    const id = String(corpo?.id ?? "");
+    if (!UUID.test(id) || !config.canal_whatsapp_manual) return erro("Pedido inválido.", 400);
+    return abrirWhatsapp(request, p_estab, id);
+  }
 
   if (DO_GRUPO.includes(acao)) {
     const id = String(corpo?.id ?? "");

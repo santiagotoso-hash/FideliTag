@@ -147,3 +147,25 @@ Quando um cliente completa a cartela (carimbo aprovado pelo garçom ou automáti
 ## Promoções
 
 Cada promoção tem **título**, **imagem** e **texto**. Em Clientes, elas aparecem como cartões pequenos; ao tocar em um, abre ampliado, com o botão de envio aos clientes que aceitaram (manual pelo WhatsApp, ou automático se a API estiver ligada). O envio é controlado por promoção. As promoções antigas, sem título, aparecem como "Sem título". Migration: `20261221000000_promocao_titulo.sql`.
+
+## Fila Digital (módulo adicional)
+
+Lista de espera com aviso no celular. Vem **desligada**; só o superadmin liga, em `/admin` → restaurante. Desligada, as telas somem e o servidor recusa as operações.
+
+| Quem | Onde |
+|---|---|
+| Cliente | `/e/<slug>/fila` (QR code e tag NFC da entrada) |
+| Garçom ou recepção (login de garçom) | `/garcom/<slug>/fila` |
+| Dono e supervisores | `/painel/fila`; configurações e QR code em `/painel/fila/ajustes` |
+
+- A fila começa **fechada**: o funcionário abre. Fechada, não aceita entradas, mas quem está continua.
+- O prazo vencido nunca derruba ninguém; quem decide é o funcionário. "Não veio" faz o grupo cair uma posição.
+- O WhatsApp é manual (abre `wa.me` com a mensagem pronta). A API oficial e o push não foram implementados.
+- O cliente entra no mesmo cadastro da fidelidade (tabela `clientes`), sem aniversário, e o aparelho dele **não** passa a ser reconhecido na fidelidade.
+- As regras (ordem, transições, chamada única) ficam em funções no banco: migrations `20261227000000_fila.sql` e `20261227010000_fila_consentimento.sql`.
+- **Publicar:** rode `npx supabase db push` **antes** de publicar o código; sem as tabelas, o admin e o painel dão erro.
+- `tests/fila-banco.test.ts` só roda com o banco local ligado (`npm run db:start`); sem ele é pulado.
+
+Limites: com o celular bloqueado ou o navegador em segundo plano o aviso pode não tocar (use o WhatsApp); tela sempre acesa exige HTTPS; o iPhone não vibra. Os nomes na fila ficam guardados, sem prazo para apagar.
+
+No teste local pelo celular, o IP da rede precisa estar em `allowedDevOrigins` (`next.config.ts`).

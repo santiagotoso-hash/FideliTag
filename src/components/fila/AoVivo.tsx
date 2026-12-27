@@ -50,8 +50,9 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
       setSemRede(false);
       // "Visto" só conta com a página na tela.
       if (novo.chamada && vista.current !== novo.chamada.id && document.visibilityState === "visible") {
-        await enviar("visto");
-        vista.current = novo.chamada.id;
+        const { id } = novo.chamada;
+        // Se falhar, a próxima consulta tenta de novo; não é queda de conexão.
+        await enviar("visto").then(() => (vista.current = id), () => {});
       }
     } catch {
       setSemRede(true);

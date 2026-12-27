@@ -178,6 +178,25 @@ describe("fila no banco", { skip: ligado ? false : "banco local desligado" }, ()
     assert.equal(await acao(bar, a.id, "desfazer", daqui(1)), "tarde");
   });
 
+  test("número repetido não altera o consentimento", async () => {
+    const bar = await criarBar();
+    const zap = { p_whatsapp: "5511977776666" };
+    await entrar(bar, "Ana", zap);
+    assert.equal((await entrar(bar, "Outra", { ...zap, p_aceita: true })).situacao, "ja_na_fila");
+    const { data } = await banco.from("clientes").select("aceita_promocoes, consentimento_em").eq("estabelecimento_id", bar).single();
+    assert.deepEqual(data, { aceita_promocoes: false, consentimento_em: null });
+  });
+
+  test("a chave pública não lê as tabelas nem chama as funções", async () => {
+    const publico = createClient(url!, process.env.SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
+    for (const tabela of ["fila_config", "fila_entradas", "fila_chamadas", "fila_avisos"]) {
+      assert.ok((await publico.from(tabela).select("*").limit(1)).error, tabela);
+    }
+    const bar = await criarBar();
+    assert.ok((await publico.rpc("fila_painel", { p_estab: bar })).error);
+    assert.ok((await publico.rpc("fila_abrir", { p_estab: bar, p_aberta: false })).error);
+  });
+
   test("um restaurante não mexe na fila de outro", async () => {
     const [um, outro] = [await criarBar(), await criarBar()];
     const a = await entrar(um, "Ana");

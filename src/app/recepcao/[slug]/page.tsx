@@ -69,7 +69,7 @@ export default async function Recepcao({ params }: Props) {
           </form>
         </div>
       </header>
-      <PainelFila slug={slug} como="garcom" />
+      <PainelFila slug={slug} como="garcom" qr />
     </div>
   );
 }

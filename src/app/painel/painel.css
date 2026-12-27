@@ -170,3 +170,5 @@
 .painel .desfazer{position:sticky;bottom:10px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;font-weight:600}
 .painel .desfazer button{min-height:44px;border:0;border-radius:10px;background:var(--yel);color:#1a1414;padding:0 16px;font:700 16px var(--corpo),sans-serif;cursor:pointer}
 .painel .espera .ligar-som{width:100%;margin-bottom:12px}
+.painel .qr-entrada{display:grid;justify-items:center;gap:8px;margin:12px 0 0;text-align:center}
+.painel .qr-entrada img{width:min(100%,260px);height:auto;background:#fff;border-radius:12px}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import QrEntrada from "@/components/fila/QrEntrada";
 import { useTelaAcesa } from "@/lib/manter-tela";
 import { alertar, liberarSom } from "@/lib/som";
 
@@ -37,7 +38,7 @@ const relogio = (ms: number) => {
 };
 
 /** Painel da fila, usado pelo garçom e pelo dono. Consulta a cada 3 s. */
-export default function PainelFila({ slug, como }: { slug: string; como: "garcom" | "dono" }) {
+export default function PainelFila({ slug, como, qr }: { slug: string; como: "garcom" | "dono"; qr?: boolean }) {
   const [painel, setPainel] = useState<Painel | null>(null);
   const [agora, setAgora] = useState(0);
   const [aviso, setAviso] = useState("");
@@ -312,6 +313,7 @@ export default function PainelFila({ slug, como }: { slug: string; como: "garcom
           /e/{slug}/fila
         </a>
       </p>
+      {qr && <QrEntrada slug={slug} />}
     </div>
   );
 }

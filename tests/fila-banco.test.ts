@@ -252,6 +252,38 @@ describe("fila no banco", { skip: ligado ? false : "banco local desligado" }, ()
     assert.equal((await entrar(bar, "Bia", { p_codigo: codigo, p_pessoas: 7 })).situacao, "invalido");
   });
 
+  test("sentar vindo da fila conta como visita, e só o dono do restaurante vê", async () => {
+    const bar = await criarBar();
+    const a = await entrar(bar, "Ana");
+    await acao(bar, a.id, "chamar");
+    // 02:00 UTC ainda é o dia anterior em Brasília.
+    await acao(bar, a.id, "chegou", "2026-03-10T02:00:00Z");
+
+    const comoDono = async (doBar: string) => {
+      const email = `dono-${randomBytes(6).toString("hex")}@teste.local`;
+      const password = randomBytes(12).toString("base64url");
+      const novo = await banco.auth.admin.createUser({ email, password, email_confirm: true });
+      if (novo.error) throw novo.error;
+      try {
+        const vinculo = await banco.from("donos").insert({ user_id: novo.data.user.id, estabelecimento_id: doBar });
+        if (vinculo.error) throw vinculo.error;
+        const cliente = createClient(url!, process.env.SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
+        const login = await cliente.auth.signInWithPassword({ email, password });
+        if (login.error) throw login.error;
+        const linhas = await cliente.from("painel_clientes").select("visitas, datas_visitas");
+        if (linhas.error) throw linhas.error;
+        const segredo = await cliente.from("fila_entradas").select("token");
+        assert.ok(segredo.error, "o dono não lê o token do link");
+        return linhas.data;
+      } finally {
+        await banco.auth.admin.deleteUser(novo.data.user.id);
+      }
+    };
+
+    assert.deepEqual(await comoDono(bar), [{ visitas: 1, datas_visitas: ["2026-03-09"] }]);
+    assert.deepEqual(await comoDono(await criarBar()), []);
+  });
+
   test("juntar cadastros leva a fila junto; encerrar todos limpa", async () => {
     const bar = await criarBar();
     const a = await entrar(bar, "Ana");

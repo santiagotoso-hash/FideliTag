@@ -34,6 +34,10 @@
 .painel .lista li{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line)}
 .painel .lista li:last-child{border:0}
 
+.painel .visitas{margin:0}
+.painel .visitas summary{text-decoration:underline;min-height:32px;line-height:32px}
+.painel .visitas ul{list-style:none;margin:0;padding:0;max-height:200px;overflow-y:auto;text-align:right}
+
 /* barras: uma série, uma cor; valores em texto */
 .painel .hbar{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
 .painel .hbar i{display:block;height:14px;background:var(--red);border-radius:0 4px 4px 0;min-width:2px}
@@ -151,7 +155,8 @@
 .painel .modal h4{margin-top:8px}
 
 /* fila de espera */
-.painel .espera .vagas{margin-top:14px}
+.painel .espera .vagas{margin:14px 0 12px}
+.painel .espera>.erro:empty{margin:0}
 .painel .grupo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .painel .grupo.chamado{border:3px solid var(--yel)}
 .painel .grupo.cabe{border:3px solid #1f8a46}
@@ -167,9 +172,9 @@
 .painel .acoes .ir{background:#1f8a46;border-color:#1f8a46;color:#fff}
 .painel .acoes .tirar{color:var(--red)}
 .painel .acoes button:disabled{opacity:.45;cursor:default}
-.painel .desfazer{position:sticky;bottom:10px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;font-weight:600}
+.painel .desfazer{position:sticky;bottom:10px;z-index:5;transition:transform .2s var(--ease-out),opacity .2s var(--ease-out);display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;font-weight:600}
 .painel .desfazer button{min-height:44px;border:0;border-radius:10px;background:var(--yel);color:#1a1414;padding:0 16px;font:700 16px var(--corpo),sans-serif;cursor:pointer}
-.painel .espera .ligar-som{width:100%;margin-bottom:12px}
+.painel .espera .ligar-som{width:100%;margin-bottom:12px;background:var(--yel);border-color:#e6aa20;color:#1a1414}
 .painel .qr-entrada{display:grid;justify-items:center;gap:8px;margin:12px 0 0;text-align:center}
 .painel .qr-entrada img{width:min(100%,260px);height:auto;background:#fff;border-radius:12px}
 .painel .marca-bar{display:block;height:52px;width:auto;max-width:150px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
@@ -177,3 +182,11 @@
 .painel .entrada-marca{height:84px;max-width:200px;justify-self:center}
 .painel .barra.barra-recepcao{padding-bottom:12px}
 .painel .grupo.pendente{border:3px dashed var(--yel)}
+.painel .grupo .prazo .vindo{background:#1f8a46;color:#fff;border-radius:999px;padding:4px 14px;font-weight:700;font-size:16px}
+.painel .acoes.chamada{grid-template-columns:repeat(2,minmax(0,1fr))}
+.painel .acoes.chamada .ir,.painel .acoes.chamada button:last-child:nth-child(even){grid-column:1/-1}
+@starting-style{.painel .desfazer{transform:translateY(100%);opacity:0}.painel .grupo{opacity:0}}
+.painel .grupo{transition:opacity .2s var(--ease-out)}
+@media (min-width:800px){.painel .espera .grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:start}}
+.painel .espera .acao,.painel .acoes button,.painel .desfazer button{transition:transform .16s var(--ease-out)}
+.painel .espera .acao:active:not(:disabled),.painel .acoes button:active:not(:disabled),.painel .desfazer button:active:not(:disabled){transform:scale(.97)}

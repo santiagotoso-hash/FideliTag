@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { exigirEstabelecimento } from "@/lib/auth";
 import { csv, hojeEmSaoPaulo } from "@/lib/painel";
-import { aniversario, data, quando, todas, type LinhaCliente } from "@/lib/painel-dados";
+import { aniversario, data, diaBR, quando, todas, type LinhaCliente } from "@/lib/painel-dados";
 
 export async function GET(request: NextRequest) {
   const { banco } = await exigirEstabelecimento();
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   });
 
   const arquivo = csv([
-    ["Nome", "WhatsApp", "Aniversário", "Aceita promoções", "Consentimento em", "Visitas", "Última visita", "Carimbos", "Cadastro"],
+    ["Nome", "WhatsApp", "Aniversário", "Aceita promoções", "Consentimento em", "Visitas", "Última visita", "Carimbos", "Cadastro", "Datas das visitas"],
     ...clientes.map((c) => [
       c.nome,
       c.whatsapp,
@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
       quando(c.ultima_visita),
       c.carimbos_total,
       data(c.criado_em),
+      c.datas_visitas.map(diaBR).join(" "),
     ]),
   ]);
 

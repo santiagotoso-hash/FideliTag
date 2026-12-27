@@ -6,7 +6,7 @@ import { exigirEstabelecimento } from "@/lib/auth";
 import { gruposDuplicados } from "@/lib/duplicados";
 import { urlImagem } from "@/lib/imagem";
 import { lerConfig } from "@/lib/whatsapp-envios";
-import { aniversario, data, telefone, todas, type LinhaCliente } from "@/lib/painel-dados";
+import { aniversario, data, diaBR, telefone, todas, type LinhaCliente } from "@/lib/painel-dados";
 
 export const maxDuration = 60; // o envio automático de promoção roda como ação desta página
 const POR_PAGINA = 50;
@@ -128,7 +128,20 @@ export default async function Clientes({ searchParams }: Props) {
                 </td>
                 <td>{aniversario(c) || "—"}</td>
                 <td>{c.aceita_promocoes ? "Sim" : "Não"}</td>
-                <td className="num">{c.visitas}</td>
+                <td className="num">
+                  {c.visitas ? (
+                    <details className="visitas">
+                      <summary aria-label={`${c.visitas} visitas de ${c.nome}: ver as datas`}>{c.visitas}</summary>
+                      <ul>
+                        {c.datas_visitas.map((d) => (
+                          <li key={d}>{diaBR(d)}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : (
+                    0
+                  )}
+                </td>
                 <td className="num">
                   {naCartela.get(c.id) ?? 0}
                   {meta ? ` / ${meta}` : ""}
@@ -140,7 +153,7 @@ export default async function Clientes({ searchParams }: Props) {
           </tbody>
         </table>
       </div>
-      <p className="suave">Visita = dia em que o cliente encostou o celular (ou leu o QR code) já reconhecido. Cartela atual = carimbos desde o último prêmio resgatado; cartelas preenchidas = prêmios já resgatados.</p>
+      <p className="suave">Visita = dia em que o cliente encostou o celular (ou leu o QR code) já reconhecido, ou sentou vindo da fila. Toque no número para ver as datas. Cartela atual = carimbos desde o último prêmio resgatado; cartelas preenchidas = prêmios já resgatados.</p>
       <div className="linha">
         {pagina > 1 && (
           <Link className="acao" href={link(pagina - 1)}>

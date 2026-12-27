@@ -106,11 +106,11 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
   const sair = saindo ? (
     <div className="confirmar">
       <p>Sair mesmo da fila? Você perde o seu lugar.</p>
-      <button className="gbtn" onClick={() => agir("desistir")}>
-        Sim, sair
-      </button>
-      <button className="gsec" onClick={() => setSaindo(false)}>
+      <button className="gbtn" onClick={() => setSaindo(false)}>
         Continuar na fila
+      </button>
+      <button className="gsec" onClick={() => agir("desistir")}>
+        Sim, sair
       </button>
     </div>
   ) : (
@@ -120,7 +120,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
   );
 
   return (
-    <main className={chamando ? "gate vivo piscando" : "gate vivo"}>
+    <main className={`gate vivo${chamando ? " piscando" : ""}${status === "chamado" && chamada?.vindo && restante > 0 ? " indo" : ""}`}>
       <div className="gbox">
         <Capa foto={foto} logo={logo} nome={nome} />
         {semRede && (
@@ -140,6 +140,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
             Ativar som
           </button>
         )}
+        <div className="fase" key={encerrada ? "encerrada" : status === "chamado" && restante <= 0 ? "vencido" : status}>
         {encerrada ? (
           <>
             <h1>{nome}</h1>
@@ -182,10 +183,10 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
         ) : status === "aguardando" ? (
           <>
             <p>{nome}</p>
-            {estado.ausencias > 0 ? <h1>Você não chegou a tempo e agora é o {posicao}º da fila</h1> : <h1>Sua posição</h1>}
-            <p className="grande">{posicao}º</p>
+            {estado.ausencias > 0 ? <h1>Você não chegou a tempo e agora é o {posicao}º da fila</h1> : <h1>{posicao === 1 ? "Você é o próximo!" : "Sua posição"}</h1>}
+            {(posicao !== 1 || estado.ausencias > 0) && <p className="grande">{posicao}º</p>}
             <p>
-              Grupo de {estado.pessoas} · esperando há {espera} min
+              Grupo de {estado.pessoas} · {espera === 0 ? "chegou agora" : `esperando há ${espera} min`}
             </p>
             <p>
               <b>Mantenha esta página aberta para ser avisado.</b>
@@ -201,6 +202,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
             {status === "removido" && <p>Se foi engano, fale com a recepção.</p>}
           </>
         )}
+        </div>
         <p className="err" role="alert">
           {erro}
         </p>

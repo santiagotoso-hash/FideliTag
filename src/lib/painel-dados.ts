@@ -12,6 +12,7 @@ export type LinhaCliente = {
   visitas: number;
   ultima_visita: string | null;
   carimbos_total: number;
+  datas_visitas: string[]; // "AAAA-MM-DD", da mais recente para a mais antiga
 };
 
 /** A API devolve no máximo 1000 linhas por vez; junta todas as páginas. */
@@ -36,3 +37,6 @@ export const aniversario = (c: { aniversario_dia: number | null; aniversario_mes
   c.aniversario_dia ? `${String(c.aniversario_dia).padStart(2, "0")}/${String(c.aniversario_mes).padStart(2, "0")}` : "";
 
 export const telefone = (w: string) => `(${w.slice(2, 4)}) ${w.slice(4, -4)}-${w.slice(-4)}`;
+
+/** Dia sem hora ("AAAA-MM-DD") para dd/mm/aaaa. Não passa por Date, que voltaria um dia no fuso de Brasília. */
+export const diaBR = (d: string) => d.split("-").reverse().join("/");

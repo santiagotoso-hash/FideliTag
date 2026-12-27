@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import Capa from "./Capa";
 import { entrarNaFila } from "@/app/e/[slug]/fila/actions";
 import { mascararWhatsApp } from "@/lib/cadastro";
@@ -15,10 +15,17 @@ export default function EntradaFila({ slug, nome, logo, foto, esperando, aberta,
   const [resultado, enviar, enviando] = useActionState(entrarNaFila, null);
   const [zap, setZap] = useState("");
   const [pessoas, setPessoas] = useState(2);
+  const form = useRef<HTMLFormElement>(null);
+  // Leva a pessoa direto ao campo que precisa de correção.
+  useEffect(() => {
+    if (!resultado?.campo) return;
+    const nome = resultado.campo === "aniversario" ? "dia" : resultado.campo;
+    form.current?.querySelector<HTMLElement>(`[name="${nome}"]:not([type=hidden])`)?.focus();
+  }, [resultado]);
   const ruim = (campo: string) => (resultado?.campo === campo ? "bad" : undefined);
 
   return (
-    <main className="gate">
+    <main className="gate entrada">
       <div className="gbox">
         <Capa foto={foto} logo={logo} nome={nome} />
         <h1>{nome}</h1>
@@ -28,6 +35,7 @@ export default function EntradaFila({ slug, nome, logo, foto, esperando, aberta,
           <p>A fila está fechada no momento. Fale com a recepção.</p>
         ) : (
           <form
+            ref={form}
             className="frm"
             noValidate
             action={enviar}

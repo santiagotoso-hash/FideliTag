@@ -5,6 +5,7 @@ import Formulario from "@/components/painel/Formulario";
 import { garcomLogado } from "@/lib/ator";
 import { buscarEstabelecimento } from "@/lib/dados";
 import { configFila } from "@/lib/fila-servidor";
+import { urlImagem } from "@/lib/imagem";
 import { db } from "@/lib/supabase";
 import { entrarGarcom, sairGarcom } from "../../garcom/actions";
 import "../../painel/painel.css";
@@ -22,15 +23,19 @@ export default async function Recepcao({ params }: Props) {
   const bar = await buscarEstabelecimento(slug);
   if (!bar || !(await configFila(bar.id))) notFound();
   const pessoa = await garcomLogado(slug);
+  const logo = urlImagem(bar.logo_path);
+  // Sem logomarca cadastrada, fica o nome.
+  const marca = logo ? <img className="marca-bar" src={logo} alt={bar.nome} /> : bar.nome;
 
   if (!pessoa) {
     const { data, error } = await db().from("garcons").select("id, nome").eq("estabelecimento_id", bar.id).eq("ativo", true).order("nome");
     if (error) throw error;
     return (
       <div className="painel">
-        <Formulario acao={entrarGarcom} titulo={`Recepção · ${bar.nome}`} botao="Entrar">
+        <Formulario acao={entrarGarcom} titulo="Recepção" botao="Entrar">
           <input type="hidden" name="slug" value={slug} />
           <input type="hidden" name="destino" value="recepcao" />
+          {logo && <img className="marca-bar entrada-marca" src={logo} alt={bar.nome} />}
           <label>
             Seu nome
             <select name="garcom" required defaultValue="">
@@ -58,8 +63,9 @@ export default async function Recepcao({ params }: Props) {
     <div className="painel">
       <header className="barra">
         <div className="topo">
-          <h1>
-            {bar.nome} · Recepção
+          <h1 className="com-marca">
+            {marca}
+            <span>Recepção</span>
           </h1>
           <span>{pessoa.nome}</span>
           <form action={sairGarcom}>

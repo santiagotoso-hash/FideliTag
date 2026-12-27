@@ -26,7 +26,7 @@ export async function gruposEsperando(estabelecimentoId: string): Promise<number
 }
 
 export type EstadoFila = {
-  status: "aguardando" | "chamado" | "sentado" | "desistiu" | "removido";
+  status: "pendente" | "aguardando" | "chamado" | "sentado" | "desistiu" | "removido";
   pessoas: number;
   entrou_em: string;
   ausencias: number;

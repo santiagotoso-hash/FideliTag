@@ -28,7 +28,7 @@ export default async function Privacidade({ params }: { params: Promise<{ slug: 
       </p>
       <h2>Fila de espera</h2>
       <p>
-        Se você entrar na fila, guardamos nome, WhatsApp, quantidade de pessoas e os horários de entrada e de chamada, para organizar o
+        Se você entrar na fila, guardamos nome, WhatsApp, dia e mês do aniversário, quantidade de pessoas e os horários de entrada e de chamada, para organizar o
         atendimento. Um cookie leva este aparelho de volta à sua posição.
       </p>
       <h2>Cookies</h2>

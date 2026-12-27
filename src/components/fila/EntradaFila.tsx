@@ -7,6 +7,8 @@ import { entrarNaFila } from "@/app/e/[slug]/fila/actions";
 import { mascararWhatsApp } from "@/lib/cadastro";
 import { liberarSom } from "@/lib/som";
 
+const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
 type Props = { slug: string; nome: string; logo: string | null; foto: string | null; esperando: number; aberta: boolean; exigirCodigo: boolean; maxPessoas: number };
 
 export default function EntradaFila({ slug, nome, logo, foto, esperando, aberta, exigirCodigo, maxPessoas }: Props) {
@@ -52,6 +54,25 @@ export default function EntradaFila({ slug, nome, logo, foto, esperando, aberta,
               value={zap}
               onChange={(ev) => setZap(mascararWhatsApp(ev.target.value))}
             />
+            <label htmlFor="fDia">Data de nascimento</label>
+            <div className="bday">
+              <select id="fDia" name="dia" className={ruim("aniversario")} aria-label="Dia" defaultValue="">
+                <option value="">Dia</option>
+                {Array.from({ length: 31 }, (_, i) => (
+                  <option key={i} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+              <select name="mes" className={ruim("aniversario")} aria-label="Mês" defaultValue="">
+                <option value="">Mês</option>
+                {MESES.map((mes, i) => (
+                  <option key={mes} value={i + 1}>
+                    {mes}
+                  </option>
+                ))}
+              </select>
+            </div>
             <label htmlFor="fPessoas">Quantas pessoas?</label>
             <div className="contador">
               <button type="button" aria-label="Menos uma pessoa" disabled={pessoas <= 1} onClick={() => setPessoas(pessoas - 1)}>

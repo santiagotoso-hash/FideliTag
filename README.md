@@ -221,9 +221,10 @@ Lista de espera com aviso no celular. Vem **desligada**; só o superadmin liga. 
 ### Como funciona
 
 1. O funcionário **abre a fila** (ela começa fechada).
-2. O cliente informa nome, WhatsApp e quantidade de pessoas, e acompanha a posição numa página que se atualiza sozinha.
-3. O funcionário **chama**. O celular toca, vibra e mostra a contagem do prazo, com os botões **Estou indo** e **Desistir**.
-4. O funcionário marca **Chegou**, **+tempo** (uma vez por chamada), **Não veio** ou **Remover**, com **Desfazer** por alguns segundos.
+2. O cliente informa nome, WhatsApp, aniversário (dia e mês) e quantidade de pessoas.
+3. A recepção **confirma** (ou recusa) o pedido. Só então o grupo aparece na fila, na ordem em que se inscreveu, e o cliente vê a posição. Quem a recepção cadastra entra direto.
+4. O funcionário **chama**. O celular toca, vibra e mostra a contagem do prazo, com os botões **Estou indo** e **Desistir**.
+5. O funcionário marca **Chegou**, **+tempo** (uma vez por chamada), **Não veio** ou **Remover**, com **Desfazer** por alguns segundos.
 
 ### Regras
 
@@ -251,7 +252,7 @@ Lista de espera com aviso no celular. Vem **desligada**; só o superadmin liga. 
 - Tabelas `fila_config`, `fila_entradas`, `fila_chamadas` e `fila_avisos`, acessadas só pelo servidor.
 - Ordem, transições e chamada única ficam em funções no banco, que travam a fila do restaurante: dois funcionários ao mesmo tempo não geram chamada dupla.
 - O aviso ao cliente sai de um ponto único, `avisarCliente` ([src/lib/fila-avisos.ts](src/lib/fila-avisos.ts)). As telas consultam o servidor a cada 3 s.
-- A entrada usa o mesmo cadastro da fidelidade (`clientes`), sem aniversário. O aparelho **não** passa a ser reconhecido na fidelidade. Se o número ainda não era cadastrado, o nome digitado na fila fica no cadastro.
+- A entrada usa o mesmo cadastro da fidelidade (`clientes`), com o aniversário. O aparelho **não** passa a ser reconhecido na fidelidade. Se o número ainda não era cadastrado, o nome digitado na fila fica no cadastro.
 
 ### Limites da fila
 

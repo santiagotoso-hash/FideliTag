@@ -85,7 +85,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
   };
 
   const { status, chamada, posicao } = estado;
-  const ativo = status === "aguardando" || status === "chamado";
+  const ativo = status === "pendente" || status === "aguardando" || status === "chamado";
   const restante = chamada ? Date.parse(chamada.prazo_em) - agora : 0;
   const espera = Math.max(0, Math.floor((agora - Date.parse(estado.entrou_em)) / 60_000));
 
@@ -166,6 +166,17 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
                 Estou indo
               </button>
             )}
+            {sair}
+          </div>
+        ) : status === "pendente" ? (
+          <div role="status">
+            <p>{nome}</p>
+            <h1>Falta a recepção confirmar</h1>
+            <p>Avise a recepção que você chegou. Seu lugar conta a partir do horário do cadastro.</p>
+            <p>Grupo de {estado.pessoas}</p>
+            <p>
+              <b>Mantenha esta página aberta.</b>
+            </p>
             {sair}
           </div>
         ) : status === "aguardando" ? (

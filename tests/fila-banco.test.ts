@@ -30,11 +30,13 @@ describe("fila no banco", { skip: ligado ? false : "banco local desligado" }, ()
   }
 
   let numero = 0;
-  async function entrar(bar: string, nome: string, extra: Record<string, unknown> = {}) {
+  async function entrar(bar: string, nome: string, extra: Record<string, unknown> = {}, confirmar = true) {
     const token = randomBytes(32).toString("base64url");
     const [r] = await rpc<{ situacao: string; entrada_id: string }[]>("fila_entrar", {
       p_estab: bar, p_nome: nome, p_whatsapp: `55119${String(++numero).padStart(8, "0")}`, p_pessoas: 2, p_token: token, p_origem: "qr", ...extra,
     });
+    // A maior parte dos testes parte do grupo já confirmado pela recepção.
+    if (confirmar && r.entrada_id) await acao(bar, r.entrada_id, "confirmar");
     return { token, id: r.entrada_id, situacao: r.situacao };
   }
 
@@ -195,6 +197,42 @@ describe("fila no banco", { skip: ligado ? false : "banco local desligado" }, ()
     const bar = await criarBar();
     assert.ok((await publico.rpc("fila_painel", { p_estab: bar })).error);
     assert.ok((await publico.rpc("fila_abrir", { p_estab: bar, p_aberta: false })).error);
+  });
+
+  test("pelo QR só entra na fila depois da confirmação, na ordem da inscrição", async () => {
+    const bar = await criarBar();
+    const zap = { p_whatsapp: "5511966665555", p_dia: 7, p_mes: 9 };
+    const a = await entrar(bar, "Ana", zap, false);
+    await entrar(bar, "Bia");
+    assert.equal((await estado(a.token))?.status, "pendente");
+    assert.equal((await estado(a.token))?.posicao, null);
+    assert.deepEqual(await aguardando(bar), ["Bia"]);
+    assert.equal(await acao(bar, a.id, "chamar"), "mudou");
+    assert.equal((await entrar(bar, "Outra", zap)).situacao, "ja_na_fila");
+    assert.equal(await acao(bar, a.id, "confirmar"), "ok");
+    assert.deepEqual(await aguardando(bar), ["Ana", "Bia"]);
+    const { data } = await banco.from("clientes").select("aniversario_dia, aniversario_mes").eq("estabelecimento_id", bar).eq("whatsapp", zap.p_whatsapp).single();
+    assert.deepEqual(data, { aniversario_dia: 7, aniversario_mes: 9 });
+  });
+
+  test("fila primeiro e fidelidade depois: continua um cadastro só", async () => {
+    const bar = await criarBar();
+    await entrar(bar, "Zé", { p_whatsapp: "5511955554444", p_dia: 7, p_mes: 9 });
+    await rpc("cadastrar_cliente", {
+      p_estabelecimento_id: bar, p_nome: "José", p_whatsapp: "5511955554444", p_dia: 7, p_mes: 9,
+      p_aceita: false, p_token_hash: randomBytes(32).toString("hex"), p_toque_id: null,
+    });
+    const { data } = await banco.from("clientes").select("nome").eq("estabelecimento_id", bar);
+    assert.deepEqual(data, [{ nome: "Zé" }]);
+  });
+
+  test("recusar tira o pedido e dá para desfazer", async () => {
+    const bar = await criarBar();
+    const a = await entrar(bar, "Ana", {}, false);
+    assert.equal(await acao(bar, a.id, "remover"), "ok");
+    assert.equal((await estado(a.token))?.status, "removido");
+    assert.equal(await acao(bar, a.id, "desfazer"), "ok");
+    assert.equal((await estado(a.token))?.status, "pendente");
   });
 
   test("um restaurante não mexe na fila de outro", async () => {

@@ -3,11 +3,16 @@ import assert from "node:assert/strict";
 import { lerConfigFila, lerEntrada, mensagemFila } from "../src/lib/fila.ts";
 
 test("entrada pelo QR exige nome, WhatsApp e pessoas", () => {
-  assert.deepEqual(lerEntrada({ nome: " Ana  Lima ", whatsapp: "(11) 99999-9999", pessoas: "4" }, "qr"), {
-    dados: { nome: "Ana Lima", whatsapp: "5511999999999", pessoas: 4 },
+  assert.deepEqual(lerEntrada({ nome: " Ana  Lima ", whatsapp: "(11) 99999-9999", pessoas: "4", dia: "5", mes: "3" }, "qr"), {
+    dados: { nome: "Ana Lima", whatsapp: "5511999999999", pessoas: 4, dia: 5, mes: 3 },
   });
   assert.ok("erro" in lerEntrada({ nome: "Ana", pessoas: "2" }, "qr"));
   assert.ok("erro" in lerEntrada({ nome: "Ana", whatsapp: "(11) 99999-9999", pessoas: "0" }, "qr"));
+});
+
+test("pelo QR o aniversário é obrigatório", () => {
+  const r = lerEntrada({ nome: "Ana", whatsapp: "(11) 99999-9999", pessoas: "2" }, "qr");
+  assert.equal("campo" in r && r.campo, "aniversario");
 });
 
 test("cadastro manual aceita ficar sem WhatsApp, mas não com um errado", () => {

@@ -20,7 +20,7 @@ export default async function Entrada({ params }: Props) {
   // Este aparelho já está na fila: volta para a própria página.
   const token = (await cookies()).get(cookieFila(slug))?.value;
   const estado = token ? await estadoDaFila(token) : null;
-  if (estado && (estado.status === "aguardando" || estado.status === "chamado")) redirect(`/e/${slug}/fila/${token}`);
+  if (estado && ["pendente", "aguardando", "chamado"].includes(estado.status)) redirect(`/e/${slug}/fila/${token}`);
 
   return (
     <EntradaFila

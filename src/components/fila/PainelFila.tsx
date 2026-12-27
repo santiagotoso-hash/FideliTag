@@ -9,7 +9,7 @@ type Grupo = {
   id: string;
   nome: string;
   pessoas: number;
-  status: "aguardando" | "chamado";
+  status: "pendente" | "aguardando" | "chamado";
   ausencias: number;
   entrou_em: string;
   tem_whatsapp: boolean;
@@ -31,6 +31,7 @@ const MENSAGENS: Record<string, string> = {
   invalido: "Confira os dados (veja o número de pessoas).",
 };
 const DESFAZIVEIS: Record<string, string> = { chegou: "Chegou", nao_veio: "Não veio", remover: "Removido" };
+const pessoasDe = (n: number) => `${n} ${n === 1 ? "pessoa" : "pessoas"}`;
 
 const relogio = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -98,6 +99,18 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
     if (novo) alertar();
   }, [painel, agora]);
 
+  // Alerta quando chega alguém para confirmar.
+  useEffect(() => {
+    let novo = false;
+    for (const g of painel?.grupos ?? []) {
+      if (g.status === "pendente" && !avisados.current.has(g.id)) {
+        avisados.current.add(g.id);
+        novo = true;
+      }
+    }
+    if (novo) alertar();
+  }, [painel]);
+
   const enviar = async (corpo: Record<string, string>) => {
     setOcupado(true);
     setAviso("");
@@ -151,7 +164,8 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
   if (!painel) return <p className="suave">{aviso || "Carregando a fila…"}</p>;
 
   const chamados = painel.grupos.filter((g) => g.status === "chamado").length;
-  const aguardando = painel.grupos.length - chamados;
+  const pendentes = painel.grupos.filter((g) => g.status === "pendente");
+  const aguardando = painel.grupos.length - chamados - pendentes.length;
   const lugares = Number(vagas);
   // Só destaca: quem chama é o funcionário.
   const cabe = lugares > 0 ? painel.grupos.find((g) => g.status === "aguardando" && g.pessoas <= lugares)?.id : undefined;
@@ -168,7 +182,7 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
             setSom(true);
           }}
         >
-          Ativar som do alerta de prazo
+          Ativar som dos alertas
         </button>
       )}
       <div className="caixa linha">
@@ -202,7 +216,26 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
       </p>
       {painel.grupos.length === 0 && <p className="suave">Ninguém na fila.</p>}
 
-      {painel.grupos.map((g) => {
+      {pendentes.length > 0 && <h2>Para confirmar ({pendentes.length})</h2>}
+      {pendentes.map((g) => (
+        <article key={g.id} className="grupo pendente">
+          <b className="quem">{g.nome}</b>
+          <p>
+            {pessoasDe(g.pessoas)} · pediu há {Math.max(0, Math.floor((agora - Date.parse(g.entrou_em)) / 60_000))} min
+          </p>
+          <div className="acoes">
+            <button className="ir" disabled={ocupado} onClick={() => agir(g, "confirmar")}>
+              Confirmar
+            </button>
+            <button className="tirar" disabled={ocupado} onClick={() => agir(g, "remover")}>
+              Recusar
+            </button>
+          </div>
+        </article>
+      ))}
+      {pendentes.length > 0 && painel.grupos.length > pendentes.length && <h2>Na fila</h2>}
+
+      {painel.grupos.filter((g) => g.status !== "pendente").map((g) => {
         const chamado = g.status === "chamado";
         const restante = chamado ? Date.parse(g.prazo_em!) - agora : 0;
         const vencido = chamado && restante <= 0;
@@ -217,7 +250,7 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
               {g.nome}
             </b>
             <p>
-              {g.pessoas} {g.pessoas === 1 ? "pessoa" : "pessoas"} · esperando há {Math.max(0, Math.floor((agora - Date.parse(g.entrou_em)) / 60_000))} min
+              {pessoasDe(g.pessoas)} · esperando há {Math.max(0, Math.floor((agora - Date.parse(g.entrou_em)) / 60_000))} min
               {g.ausencias > 0 && ` · ${g.ausencias} ${g.ausencias === 1 ? "ausência" : "ausências"}`}
               {!g.tem_whatsapp && " · sem celular"}
             </p>

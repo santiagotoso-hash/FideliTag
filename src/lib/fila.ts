@@ -1,12 +1,12 @@
 // Regras da fila sem dependências, para poderem ser testadas. Transições e ordem ficam no banco (migração da fila).
-import { normalizarWhatsApp } from "./cadastro.ts";
+import { lerAniversario, normalizarWhatsApp } from "./cadastro.ts";
 
 export type OrigemFila = "qr" | "manual";
 
 /** Valida a entrada na fila. No cadastro manual, o WhatsApp é opcional (cliente sem celular). */
 export function lerEntrada(campos: Record<string, string>, origem: OrigemFila) {
   const v = (k: string) => (campos[k] ?? "").trim();
-  const erro = (campo: "nome" | "whatsapp" | "pessoas", mensagem: string) => ({ erro: mensagem, campo }) as const;
+  const erro = (campo: "nome" | "whatsapp" | "pessoas" | "aniversario", mensagem: string) => ({ erro: mensagem, campo }) as const;
 
   const nome = v("nome").replace(/\s+/g, " ");
   if (nome.length < 2 || nome.length > 80) return erro("nome", "Digite o nome.");
@@ -18,7 +18,11 @@ export function lerEntrada(campos: Record<string, string>, origem: OrigemFila) {
   const pessoas = Number(v("pessoas"));
   if (!Number.isInteger(pessoas) || pessoas < 1 || pessoas > 50) return erro("pessoas", "Informe quantas pessoas.");
 
-  return { dados: { nome, whatsapp, pessoas } } as const;
+  // Pelo QR o aniversário é obrigatório; no cadastro manual não se pede.
+  if (origem === "manual") return { dados: { nome, whatsapp, pessoas } } as const;
+  const aniversario = lerAniversario(v("dia"), v("mes"));
+  if (!aniversario || aniversario === "invalido") return erro("aniversario", "Informe o dia e o mês do seu aniversário.");
+  return { dados: { nome, whatsapp, pessoas, ...aniversario } } as const;
 }
 
 /** Mensagem do WhatsApp manual. `restanteMs` é o tempo que falta no momento do envio. */

@@ -33,7 +33,7 @@ async function abrirWhatsapp(request: NextRequest, estabelecimentoId: string, en
   return NextResponse.json({ resultado: "ok", url: `https://wa.me/${zap}?text=${encodeURIComponent(mensagem)}` }, { headers: { "Cache-Control": "no-store" } });
 }
 
-const DO_GRUPO = ["chamar", "chegou", "nao_veio", "remover", "mais_tempo", "desfazer"];
+const DO_GRUPO = ["confirmar", "chamar", "chegou", "nao_veio", "remover", "mais_tempo", "desfazer"];
 const erro = (mensagem: string, status: number) => NextResponse.json({ erro: mensagem }, { status });
 
 /** O restaurante vem sempre do login (garçom ou dono), nunca do corpo do pedido. */

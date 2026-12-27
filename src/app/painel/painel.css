@@ -176,3 +176,4 @@
 .painel .barra h1.com-marca{display:flex;align-items:center;gap:12px}
 .painel .entrada-marca{height:84px;max-width:200px;justify-self:center}
 .painel .barra.barra-recepcao{padding-bottom:12px}
+.painel .grupo.pendente{border:3px dashed var(--yel)}

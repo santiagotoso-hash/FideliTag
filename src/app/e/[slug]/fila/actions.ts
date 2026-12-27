@@ -8,7 +8,7 @@ import { cookieFila } from "@/lib/fila-servidor";
 import { hashToken, novoToken, opcoesCookie } from "@/lib/sessao";
 import { db } from "@/lib/supabase";
 
-export type ResultadoFila = { erro: string; campo?: "nome" | "whatsapp" | "pessoas" | "codigo" } | null;
+export type ResultadoFila = { erro: string; campo?: "nome" | "whatsapp" | "pessoas" | "codigo" | "aniversario" } | null;
 
 const MENSAGENS: Record<string, NonNullable<ResultadoFila>> = {
   desligado: { erro: "A fila não está disponível." },
@@ -42,6 +42,8 @@ export async function entrarNaFila(_anterior: ResultadoFila, form: FormData): Pr
     p_origem: "qr",
     p_aceita: campos.promocoes === "on",
     p_codigo: campos.codigo?.trim() || null,
+    p_dia: "dia" in lido.dados ? lido.dados.dia : null,
+    p_mes: "mes" in lido.dados ? lido.dados.mes : null,
   });
   if (error) {
     // Sem os detalhes: a mensagem do banco pode citar o nome ou o número.

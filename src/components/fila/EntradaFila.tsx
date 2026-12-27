@@ -29,7 +29,7 @@ export default function EntradaFila({ slug, nome, logo, foto, esperando, aberta,
       <div className="gbox">
         <Capa foto={foto} logo={logo} nome={nome} />
         <h1>{nome}</h1>
-        <p>{esperando === 0 ? "Ninguém esperando agora." : esperando === 1 ? "1 mesa esperando." : `${esperando} mesas esperando.`}</p>
+        <p>{esperando === 0 ? "Ninguém na sua frente." : esperando === 1 ? "1 mesa na sua frente." : `${esperando} mesas na sua frente.`}</p>
 
         {!aberta ? (
           <p>A fila está fechada no momento. Fale com a recepção.</p>

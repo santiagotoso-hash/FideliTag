@@ -4,12 +4,13 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { cadastrar } from "@/app/e/[slug]/actions";
 import { mascararWhatsApp } from "@/lib/cadastro";
+import Capa from "./fila/Capa";
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
-type Props = { slug: string; nome: string; meta: number; rotulo: string | null; chaveiro: string | null; logo: string | null; aoPular: () => void };
+type Props = { slug: string; nome: string; meta: number; rotulo: string | null; chaveiro: string | null; logo: string | null; foto: string | null; aoPular: () => void };
 
-export default function Cadastro({ slug, nome, meta, rotulo, chaveiro, logo, aoPular }: Props) {
+export default function Cadastro({ slug, nome, meta, rotulo, chaveiro, logo, foto, aoPular }: Props) {
   const [resultado, enviar, enviando] = useActionState(cadastrar, null);
   const [zap, setZap] = useState("");
   const ruim = (campo: string) => (resultado?.campo === campo ? "bad" : undefined);
@@ -22,7 +23,7 @@ export default function Cadastro({ slug, nome, meta, rotulo, chaveiro, logo, aoP
             <span className="mesa">{rotulo}</span>
           </div>
         )}
-        {logo && <img className="logo" src={logo} alt="" />}
+        <Capa foto={foto} logo={logo} nome={nome} />
         <h1 id="gNome">{nome}</h1>
         <p>{chaveiro ? "Faça seu cadastro para pedir o carimbo desta visita." : "Faça seu cadastro uma vez e ganhe benefícios na casa."}</p>
         <ul className="perks">

@@ -1,4 +1,4 @@
-# Painel Gastronômico
+# FideliTag
 
 Produto da LitoCode.
 

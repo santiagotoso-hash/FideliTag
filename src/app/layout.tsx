@@ -6,7 +6,7 @@ import "./globals.css";
 const titulo = Archivo_Black({ weight: "400", subsets: ["latin"], variable: "--titulo" });
 const corpo = Inter({ subsets: ["latin"], variable: "--corpo" });
 
-export const metadata: Metadata = { title: "Painel Gastronômico", robots: { index: false } };
+export const metadata: Metadata = { title: "FideliTag", robots: { index: false } };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

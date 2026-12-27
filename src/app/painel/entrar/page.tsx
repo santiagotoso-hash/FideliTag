@@ -18,7 +18,7 @@ export default function Entrar() {
         startTransition(() => enviar(dados));
       }}
     >
-      <h1>Painel Gastronômico</h1>
+      <h1>FideliTag</h1>
       <label>
         E-mail
         <input name="email" type="email" autoComplete="username" required />

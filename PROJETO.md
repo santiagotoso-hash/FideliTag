@@ -1,4 +1,4 @@
-# Projeto NFC para bares e restaurantes (LitoCode)
+# Projeto FideliTag: fidelidade por NFC para bares e restaurantes (LitoCode)
 
 ## O que é
 Produto da LitoCode para bares e restaurantes. Cada mesa (e o balcão) tem uma tag NFC (NTAG213) com QR code de apoio. Quando o cliente encosta o celular, abre uma página do estabelecimento com:

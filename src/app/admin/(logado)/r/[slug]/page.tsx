@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Acessos from "@/components/admin/Acessos";
+import ModuloFila from "@/components/admin/ModuloFila";
 import ConfigWhatsapp from "@/components/painel/ConfigWhatsapp";
 import ModoCarimbo from "@/components/painel/ModoCarimbo";
 import Restaurante from "@/components/admin/Restaurante";
@@ -21,7 +22,8 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
   if (error) throw error;
   if (!bar) notFound();
 
-  const [donos, tags] = await Promise.all([
+  const [fila, donos, tags] = await Promise.all([
+    banco.from("fila_config").select("modulo_ativo").eq("estabelecimento_id", bar.id).maybeSingle().then((r) => { if (r.error) throw r.error; return r.data; }),
     banco.from("donos").select("user_id").eq("estabelecimento_id", bar.id).order("criado_em"),
     banco
       .from("tags")
@@ -64,6 +66,7 @@ export default async function PaginaDoRestaurante({ params }: { params: Promise<
         <span className="suave">Abre o painel deste restaurante com as mesmas permissões do dono, para ajudar na configuração.</span>
       </form>
       <Restaurante id={bar.id} nome={bar.nome} ativo={bar.ativo} />
+      <ModuloFila id={bar.id} ativo={fila?.modulo_ativo ?? false} />
       <ModoCarimbo automatico={bar.carimbo_automatico} acao={definirModoCarimboAdmin} id={bar.id} />
       <ConfigWhatsapp estado={await estadoPublico(bar.id)} salvar={salvarWhatsappAdmin} testar={testarWhatsappAdmin} id={bar.id} />
       <Acessos estabelecimentoId={bar.id} logins={donos.data.map((d) => ({ id: d.user_id, ...emails.get(d.user_id)! }))} />

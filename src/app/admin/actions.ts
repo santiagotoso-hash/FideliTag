@@ -266,6 +266,21 @@ export async function removerAdmin(userId: string): Promise<Retorno> {
   return { ok: "Administrador removido." };
 }
 
+/** Módulo de fila de espera: só o admin da plataforma liga ou desliga. */
+export async function definirModuloFila(_anterior: Retorno, form: FormData): Promise<Retorno> {
+  await exigirSuperadmin();
+  const id = texto(form, "id");
+  if (!UUID.test(id)) return falhou;
+  const ativo = form.get("ativo") === "sim";
+  const { error } = await db().from("fila_config").upsert({ estabelecimento_id: id, modulo_ativo: ativo });
+  if (error) {
+    console.error("definirModuloFila:", error.code, error.message);
+    return falhou;
+  }
+  atualizarTela();
+  return { ok: ativo ? "Fila ligada." : "Fila desligada." };
+}
+
 /** WhatsApp (API) de um restaurante, configurado pelo superadmin. */
 export async function salvarWhatsappAdmin(_anterior: Retorno, form: FormData): Promise<Retorno> {
   await exigirSuperadmin();

@@ -29,7 +29,7 @@ export default function EntradaFila({ slug, nome, logo, foto, esperando, aberta,
       <div className="gbox">
         <Capa foto={foto} logo={logo} nome={nome} />
         <h1>{nome}</h1>
-        <p>{esperando === 0 ? "Ninguém esperando agora." : esperando === 1 ? "1 grupo esperando." : `${esperando} grupos esperando.`}</p>
+        <p>{esperando === 0 ? "Ninguém esperando agora." : esperando === 1 ? "1 mesa esperando." : `${esperando} mesas esperando.`}</p>
 
         {!aberta ? (
           <p>A fila está fechada no momento. Fale com a recepção.</p>
@@ -101,7 +101,7 @@ export default function EntradaFila({ slug, nome, logo, foto, esperando, aberta,
               </>
             )}
             <label className="chk">
-              <input type="checkbox" name="promocoes" />
+              <input type="checkbox" name="promocoes" defaultChecked />
               <span>Quero receber promoções deste restaurante</span>
             </label>
             <p className="err" role="alert">

@@ -86,7 +86,7 @@ export default function Cadastro({ slug, nome, meta, rotulo, chaveiro, logo, fot
             </select>
           </div>
           <label className="chk">
-            <input type="checkbox" name="promocoes" />
+            <input type="checkbox" name="promocoes" defaultChecked />
             <span>
               Aceito receber promoções e novidades do <b>{nome}</b> pelo WhatsApp. Posso cancelar quando quiser.
             </span>

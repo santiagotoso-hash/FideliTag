@@ -24,7 +24,7 @@ export default async function Privacidade({ params }: { params: Promise<{ slug: 
       <h2>Para que usamos</h2>
       <p>
         Para o cartão fidelidade e para reconhecer você. Promoções e novidades pelo WhatsApp só são
-        enviadas se você marcar a caixa de consentimento.
+        enviadas com a caixa de consentimento marcada. Ela já vem marcada no cadastro da fidelidade e na entrada da fila: desmarque se não quiser receber.
       </p>
       <h2>Fila de espera</h2>
       <p>

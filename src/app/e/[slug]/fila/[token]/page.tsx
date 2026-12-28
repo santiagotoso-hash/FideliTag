@@ -21,5 +21,5 @@ export default async function MinhaVez({ params }: Props) {
   if (!estado) notFound();
   const config = await configFila(bar.id);
 
-  return <AoVivo slug={slug} token={token} nome={bar.nome} cardapio={bar.cardapio} inicial={estado} alerta={config?.canal_app ?? true} logo={urlImagem(bar.logo_path)} foto={urlImagem(bar.foto_path)} />;
+  return <AoVivo slug={slug} token={token} nome={bar.nome} cardapio={bar.cardapio} inicial={estado} alerta={config?.canal_app ?? true} maxPessoas={config?.max_pessoas ?? 20} logo={urlImagem(bar.logo_path)} foto={urlImagem(bar.foto_path)} />;
 }

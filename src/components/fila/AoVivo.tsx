@@ -10,7 +10,7 @@ import { useTelaAcesa } from "@/lib/manter-tela";
 import { alertar, liberarSom, somLiberado } from "@/lib/som";
 import type { Categoria } from "@/lib/tipos";
 
-type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila; alerta: boolean; logo: string | null; foto: string | null };
+type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila; alerta: boolean; maxPessoas: number; logo: string | null; foto: string | null };
 
 const relogio = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -18,7 +18,7 @@ const relogio = (ms: number) => {
 };
 
 /** Página do cliente: consulta a própria entrada a cada 3 s. O prazo vem do servidor; o relógio do aparelho só exibe. */
-export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, logo, foto }: Props) {
+export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, maxPessoas, logo, foto }: Props) {
   const [estado, setEstado] = useState(inicial);
   const [agora, setAgora] = useState(() => Date.parse(inicial.agora));
   const [semRede, setSemRede] = useState(false);
@@ -27,12 +27,14 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
   const [saindo, setSaindo] = useState(false);
   const [erro, setErro] = useState("");
   const [mudo, setMudo] = useState(false);
+  const [novas, setNovas] = useState<number | null>(null); // quantidade em edição
+  const [salvando, setSalvando] = useState(false);
   const diferenca = useRef(0);
   const vista = useRef("");
 
   const enviar = useCallback(
-    async (acao: "visto" | "vindo" | "desistir") => {
-      const r = await fetch(`/api/fila/c/${token}`, { method: "POST", body: JSON.stringify({ acao }), signal: AbortSignal.timeout(8000) });
+    async (acao: "visto" | "vindo" | "desistir" | "pessoas", pessoas?: number) => {
+      const r = await fetch(`/api/fila/c/${token}`, { method: "POST", body: JSON.stringify({ acao, pessoas }), signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error(String(r.status));
     },
     [token],
@@ -84,6 +86,21 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
     atualizar();
   };
 
+  const salvarPessoas = async () => {
+    if (novas === null) return;
+    setErro("");
+    setSalvando(true);
+    try {
+      await enviar("pessoas", novas);
+      await atualizar();
+      setNovas(null);
+    } catch {
+      setErro("Não deu certo. Tente de novo ou fale com a recepção.");
+      atualizar();
+    }
+    setSalvando(false);
+  };
+
   const { status, chamada, posicao } = estado;
   const ativo = status === "pendente" || status === "aguardando" || status === "chamado";
   const restante = chamada ? Date.parse(chamada.prazo_em) - agora : 0;
@@ -102,6 +119,32 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
 
   // Página reaberta: o navegador bloqueia o áudio até um toque.
   useEffect(() => setMudo(!somLiberado()), [agora]);
+
+  const mudarPessoas =
+    novas === null ? (
+      <button className="skip" onClick={() => setNovas(estado.pessoas)}>
+        Mudar a quantidade de pessoas
+      </button>
+    ) : (
+      <div className="pessoas">
+        <p>Quantas pessoas?</p>
+        <div className="contador">
+          <button type="button" aria-label="Menos uma pessoa" disabled={novas <= 1} onClick={() => setNovas(novas - 1)}>
+            −
+          </button>
+          <output aria-live="polite">{novas}</output>
+          <button type="button" aria-label="Mais uma pessoa" disabled={novas >= maxPessoas} onClick={() => setNovas(novas + 1)}>
+            +
+          </button>
+        </div>
+        <button className="gbtn" disabled={salvando} onClick={salvarPessoas}>
+          {salvando ? "Salvando…" : "Salvar"}
+        </button>
+        <button className="gsec" onClick={() => setNovas(null)}>
+          Cancelar
+        </button>
+      </div>
+    );
 
   const sair = saindo ? (
     <div className="confirmar">
@@ -175,6 +218,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
             <h1>Falta a recepção confirmar</h1>
             <p>Avise a recepção que você chegou. Seu lugar conta a partir do horário do cadastro.</p>
             <p>Grupo de {estado.pessoas}</p>
+            {mudarPessoas}
             <p>
               <b>Mantenha esta página aberta.</b>
             </p>
@@ -188,6 +232,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, l
             <p>
               Grupo de {estado.pessoas} · {espera === 0 ? "chegou agora" : `esperando há ${espera} min`}
             </p>
+            {mudarPessoas}
             <p>
               <b>Mantenha esta página aberta para ser avisado.</b>
             </p>

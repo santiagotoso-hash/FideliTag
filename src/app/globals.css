@@ -156,3 +156,6 @@ button,a.btn{font:inherit;color:inherit}
 .carimbo .logo{align-self:center;margin:0 0 20px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .carimbo .casa{font-weight:700;color:var(--soft);margin:0 0 12px}
 .erro-codigo{margin:4px 0;min-height:20px;font-size:14px;font-weight:700;color:light-dark(var(--red2),#ff8a8e)}
+.vivo .pessoas{margin-bottom:22px}
+.vivo .pessoas p{margin-bottom:8px}
+.vivo button.skip{margin:-12px auto 16px}

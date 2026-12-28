@@ -284,6 +284,20 @@ describe("fila no banco", { skip: ligado ? false : "banco local desligado" }, ()
     assert.deepEqual(await comoDono(await criarBar()), []);
   });
 
+  test("o cliente muda a quantidade de pessoas sem perder o lugar, até ser chamado", async () => {
+    const bar = await criarBar();
+    const a = await entrar(bar, "Ana");
+    await entrar(bar, "Bia");
+    const mudar = (p_pessoas: number) => rpc("fila_pessoas", { p_token: a.token, p_pessoas });
+    assert.equal(await mudar(5), "ok");
+    assert.deepEqual([(await estado(a.token))?.pessoas, (await estado(a.token))?.posicao], [5, 1]);
+    assert.equal(await mudar(0), "invalido");
+    assert.equal(await mudar(21), "invalido");
+    await acao(bar, a.id, "chamar");
+    assert.equal(await mudar(2), "mudou");
+    assert.equal((await estado(a.token))?.pessoas, 5);
+  });
+
   test("juntar cadastros leva a fila junto; encerrar todos limpa", async () => {
     const bar = await criarBar();
     const a = await entrar(bar, "Ana");

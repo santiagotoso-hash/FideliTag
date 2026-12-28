@@ -14,10 +14,12 @@ export async function POST(request: NextRequest, { params }: Props) {
   const { token } = await params;
   const corpo = await request.json().catch(() => null);
   const acao = corpo?.acao;
-  if (!TOKEN.test(token) || !["visto", "vindo", "desistir"].includes(acao)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 400 });
-  const { data, error } = await db().rpc("fila_cliente", { p_token: token, p_acao: acao });
+  if (!TOKEN.test(token) || !["visto", "vindo", "desistir", "pessoas"].includes(acao)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 400 });
+  if (acao === "pessoas" && !Number.isInteger(corpo.pessoas)) return NextResponse.json({ erro: "Pedido inválido." }, { status: 400 });
+  const { data, error } =
+    acao === "pessoas" ? await db().rpc("fila_pessoas", { p_token: token, p_pessoas: corpo.pessoas }) : await db().rpc("fila_cliente", { p_token: token, p_acao: acao });
   if (error) throw error;
-  if (data === "ok" && acao !== "desistir") {
+  if (data === "ok" && (acao === "visto" || acao === "vindo")) {
     const estado = await estadoDaFila(token);
     if (estado?.chamada) {
       await db().from("fila_avisos").update({ status: "visto" }).eq("chamada_id", estado.chamada.id).eq("canal", "app");

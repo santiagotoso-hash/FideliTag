@@ -23,6 +23,7 @@ type Painel = { agora: string; aberta: boolean; ausencias_limite: number; codigo
 
 const MENSAGENS: Record<string, string> = {
   mudou: "Esse grupo já mudou. A lista foi atualizada.",
+  ultimo: "Esse grupo já é o último.",
   ja_usado: "O tempo extra já foi usado nesta chamada.",
   tarde: "Não dá mais para desfazer.",
   ja_na_fila: "Esse WhatsApp já está na fila.",
@@ -30,7 +31,7 @@ const MENSAGENS: Record<string, string> = {
   fechada: "A fila está fechada. Abra para cadastrar.",
   invalido: "Confira os dados (veja o número de pessoas).",
 };
-const DESFAZIVEIS: Record<string, string> = { chegou: "Chegou", nao_veio: "Não veio", remover: "Removido" };
+const DESFAZIVEIS: Record<string, string> = { chegou: "Chegou", nao_veio: "Não veio", remover: "Removido", descer: "Desceu uma posição" };
 const pessoasDe = (n: number) => `${n} ${n === 1 ? "pessoa" : "pessoas"}`;
 
 const relogio = (ms: number) => {
@@ -268,6 +269,7 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
         const vencido = chamado && restante <= 0;
         const sugerir = g.ausencias >= painel.ausencias_limite && !mantidos.includes(`${g.id}:${g.ausencias}`);
         const sinal = g.vindo_em ? "Está vindo" : g.visto_em ? "Visto" : agora - Date.parse(g.chamado_em ?? painel.agora) > 15_000 ? "Sem sinal" : "Avisando…";
+        const podeDescer = !chamado && painel.grupos.filter((x) => x.status === "aguardando").at(-1) !== g;
         const posicao = chamado ? null : painel.grupos.filter((x) => x.status === "aguardando").indexOf(g) + 1;
         return (
           <article key={g.id} data-grupo={g.id} className={`grupo${chamado ? " chamado" : ""}${vencido ? " vencido" : ""}${g.id === cabe ? " cabe" : ""}`}>
@@ -298,7 +300,7 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
                 </button>
               </div>
             )}
-            <div className={chamado ? "acoes chamada" : "acoes"}>
+            <div className={chamado ? "acoes chamada" : podeDescer ? "acoes tres" : "acoes"}>
               {chamado ? (
                 <>
                   <button className="ir" disabled={ocupados.includes(g.id)} onClick={() => agir(g, "chegou")}>
@@ -319,6 +321,11 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
               ) : (
                 <button className="ir" disabled={ocupados.includes(g.id)} onClick={() => agir(g, "chamar")}>
                   Chamar
+                </button>
+              )}
+              {podeDescer && (
+                <button disabled={ocupados.includes(g.id)} onClick={() => agir(g, "descer")}>
+                  Descer
                 </button>
               )}
               <button className="tirar" disabled={ocupados.includes(g.id)} onClick={() => agir(g, "remover")}>

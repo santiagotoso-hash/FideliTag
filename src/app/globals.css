@@ -159,3 +159,11 @@ button,a.btn{font:inherit;color:inherit}
 .vivo .pessoas{margin-bottom:22px}
 .vivo .pessoas p{margin-bottom:8px}
 .vivo button.skip{margin:-12px auto 16px}
+
+/* fila: cartilha da casa */
+.vivo button.skip:has(+dialog){margin:12px auto 0}
+.regras{border:0;padding:0;background:none;width:min(440px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.regras::backdrop{background:rgba(0,0,0,.75)}
+.regras img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 100px);margin:0 auto;border-radius:14px}
+.regras form{margin:0}
+@starting-style{.regras[open]{opacity:0;transform:scale(.95)}}

@@ -234,6 +234,7 @@ Lista de espera com aviso no celular. Vem **desligada**; só o superadmin liga. 
 
 ### Regras
 
+- Enquanto o grupo espera, a recepção pode usar **Descer** (troca com o de trás, sem contar ausência nem avisar o celular, com **Desfazer**), e o próprio cliente pode mudar a quantidade de pessoas.
 - A ordem é por chegada. **Não veio** soma uma ausência e o grupo cai uma posição.
 - Prazo vencido **nunca** derruba ninguém: o cartão fica vermelho e o funcionário decide.
 - Um WhatsApp só tem uma entrada ativa por restaurante.

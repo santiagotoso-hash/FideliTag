@@ -5,12 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Cardapio from "@/components/Cardapio";
 import Folha from "@/components/Folha";
 import Capa from "@/components/fila/Capa";
+import RegrasFila, { type Regras } from "@/components/fila/RegrasFila";
 import type { EstadoFila } from "@/lib/fila-servidor";
 import { useTelaAcesa } from "@/lib/manter-tela";
 import { alertar, liberarSom, somLiberado } from "@/lib/som";
 import type { Categoria } from "@/lib/tipos";
 
-type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila; alerta: boolean; maxPessoas: number; logo: string | null; foto: string | null };
+type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila; alerta: boolean; maxPessoas: number; regras?: Regras; logo: string | null; foto: string | null };
 
 const relogio = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -18,7 +19,7 @@ const relogio = (ms: number) => {
 };
 
 /** Página do cliente: consulta a própria entrada a cada 3 s. O prazo vem do servidor; o relógio do aparelho só exibe. */
-export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, maxPessoas, logo, foto }: Props) {
+export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, maxPessoas, regras, logo, foto }: Props) {
   const [estado, setEstado] = useState(inicial);
   const [agora, setAgora] = useState(() => Date.parse(inicial.agora));
   const [semRede, setSemRede] = useState(false);
@@ -248,6 +249,7 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, m
           </>
         )}
         </div>
+        {regras && !encerrada && (status === "pendente" || status === "aguardando") && <RegrasFila token={token} regras={regras} />}
         <p className="err" role="alert">
           {erro}
         </p>

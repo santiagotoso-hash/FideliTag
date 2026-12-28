@@ -298,6 +298,21 @@ describe("fila no banco", { skip: ligado ? false : "banco local desligado" }, ()
     assert.equal((await estado(a.token))?.pessoas, 5);
   });
 
+  test("descer troca com o de trás sem contar ausência, e dá para desfazer", async () => {
+    const bar = await criarBar();
+    const a = await entrar(bar, "Ana");
+    const b = await entrar(bar, "Bia");
+    await entrar(bar, "Caio");
+    assert.equal(await acao(bar, a.id, "descer"), "ok");
+    assert.deepEqual(await aguardando(bar), ["Bia", "Ana", "Caio"]);
+    assert.equal((await painel(bar)).find((g) => g.id === a.id)!.ausencias, 0);
+    assert.equal(await acao(bar, a.id, "desfazer"), "ok");
+    assert.deepEqual(await aguardando(bar), ["Ana", "Bia", "Caio"]);
+    await acao(bar, b.id, "descer");
+    assert.equal(await acao(bar, b.id, "descer"), "ultimo");
+    assert.deepEqual(await aguardando(bar), ["Ana", "Caio", "Bia"]);
+  });
+
   test("juntar cadastros leva a fila junto; encerrar todos limpa", async () => {
     const bar = await criarBar();
     const a = await entrar(bar, "Ana");

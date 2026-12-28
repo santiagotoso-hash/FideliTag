@@ -201,3 +201,4 @@
 .painel .botoes button{transition:transform .16s var(--ease-out)}
 .painel .botoes button:active{transform:scale(.97)}
 @media (max-width:560px){.painel .resgate form input{flex-basis:100%}.painel .resgate form button,.painel .resgate .lista li button{width:100%}}
+.painel .acoes.tres{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -8,6 +8,7 @@ export type Estabelecimento = {
   instagram: string | null;
   whatsapp: string | null;
   link_avaliacao: string | null;
+  link_cardapio: string | null;
   meta_fidelidade: number;
   premio: string;
   cardapio: Categoria[];

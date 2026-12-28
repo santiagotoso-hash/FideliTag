@@ -191,7 +191,7 @@ Quando um cliente completa a cartela, dono e supervisores veem uma faixa amarela
 | Avisos | cartelas completadas |
 | Equipe | garçons, PINs e chaveiros |
 | QR codes | página e mesas |
-| Cardápio e fidelidade | cardápio, meta, prêmio e modo do carimbo |
+| Cardápio e fidelidade | cardápio (ou o link do cardápio online que a casa já tem), meta, prêmio e modo do carimbo |
 | WhatsApp | envio automático |
 | Ajustes | logomarca, foto, dados, links, horários e senha |
 

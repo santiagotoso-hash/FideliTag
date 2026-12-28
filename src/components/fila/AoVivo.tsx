@@ -11,7 +11,7 @@ import { useTelaAcesa } from "@/lib/manter-tela";
 import { alertar, liberarSom, somLiberado } from "@/lib/som";
 import type { Categoria } from "@/lib/tipos";
 
-type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; inicial: EstadoFila; alerta: boolean; maxPessoas: number; regras?: Regras; logo: string | null; foto: string | null };
+type Props = { slug: string; token: string; nome: string; cardapio: Categoria[]; linkCardapio: string | null; inicial: EstadoFila; alerta: boolean; maxPessoas: number; regras?: Regras; logo: string | null; foto: string | null };
 
 const relogio = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -19,7 +19,7 @@ const relogio = (ms: number) => {
 };
 
 /** Página do cliente: consulta a própria entrada a cada 3 s. O prazo vem do servidor; o relógio do aparelho só exibe. */
-export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, maxPessoas, regras, logo, foto }: Props) {
+export default function AoVivo({ slug, token, nome, cardapio, linkCardapio, inicial, alerta, maxPessoas, regras, logo, foto }: Props) {
   const [estado, setEstado] = useState(inicial);
   const [agora, setAgora] = useState(() => Date.parse(inicial.agora));
   const [semRede, setSemRede] = useState(false);
@@ -237,9 +237,15 @@ export default function AoVivo({ slug, token, nome, cardapio, inicial, alerta, m
             <p>
               <b>Mantenha esta página aberta para ser avisado.</b>
             </p>
-            <button className="gbtn" onClick={() => setMenu(true)}>
-              Ver o cardápio
-            </button>
+            {linkCardapio ? (
+              <a className="gbtn" href={linkCardapio} target="_blank" rel="noopener">
+                Ver o cardápio
+              </a>
+            ) : (
+              <button className="gbtn" onClick={() => setMenu(true)}>
+                Ver o cardápio
+              </button>
+            )}
             {sair}
           </>
         ) : (

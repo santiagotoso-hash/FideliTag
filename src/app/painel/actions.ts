@@ -38,7 +38,7 @@ export async function salvarAjustes(_anterior: Retorno, form: FormData): Promise
   // Cada aba envia só uma parte: o que não veio fica como está.
   const atual = await db()
     .from("estabelecimentos")
-    .select("nome, slogan, instagram, whatsapp, link_avaliacao, meta_fidelidade, premio, cardapio")
+    .select("nome, slogan, instagram, whatsapp, link_avaliacao, link_cardapio, meta_fidelidade, premio, cardapio")
     .eq("id", estabelecimentoId)
     .single();
   if (atual.error) return { erro: "Não deu para salvar agora. Tente de novo." };

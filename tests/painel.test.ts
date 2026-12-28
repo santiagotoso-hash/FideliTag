@@ -28,6 +28,7 @@ const base = {
   instagram: "https://instagram.com/meubar/",
   whatsapp: "(11) 99999-9999",
   link_avaliacao: "",
+  link_cardapio: "",
   meta_fidelidade: "10",
   premio: "um chope",
   cardapio: JSON.stringify([{ cat: "Chope", itens: [["Pilsen", "300 ml", "12,5"]] }]),
@@ -39,6 +40,17 @@ test("ajustes válidos são normalizados", () => {
   assert.equal(r.dados.instagram, "meubar");
   assert.equal(r.dados.whatsapp, "5511999999999");
   assert.deepEqual(r.dados.cardapio[0].itens[0], ["Pilsen", "300 ml", 12.5]);
+});
+
+test("link do cardápio online é opcional e só https", () => {
+  const vazio = lerAjustes(base);
+  assert.ok("dados" in vazio);
+  assert.equal(vazio.dados.link_cardapio, null);
+  const r = lerAjustes({ ...base, link_cardapio: " HTTPS://cardapio.exemplo.com/bar " });
+  assert.ok("dados" in r);
+  assert.equal(r.dados.link_cardapio, "https://cardapio.exemplo.com/bar");
+  assert.ok("erro" in lerAjustes({ ...base, link_cardapio: "javascript:alert(1)" }));
+  assert.ok("erro" in lerAjustes({ ...base, link_cardapio: "http://cardapio.exemplo.com" }));
 });
 
 test("link que não é https, preço ruim e cardápio quebrado são recusados", () => {

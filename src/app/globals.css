@@ -76,6 +76,7 @@ button,a.btn{font:inherit;color:inherit}
 .perks li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--yel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='%231a1414' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/14px no-repeat}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;border-radius:14px;border:0;background:#fff;color:#1f1f1f;font:600 17px var(--corpo),sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .gbtn svg{width:22px;height:22px}
+a.gbtn{text-decoration:none}
 .skip{display:block;margin:14px auto 0;background:none;border:0;color:#fff;font:500 16px var(--corpo),sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
 .gate .note{color:#fff;opacity:.8;text-align:center}
 .frm{display:grid;gap:6px}

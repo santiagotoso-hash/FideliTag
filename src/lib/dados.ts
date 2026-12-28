@@ -7,7 +7,7 @@ import type { Cliente, Estabelecimento } from "./tipos";
 export const buscarEstabelecimento = cache(async (slug: string): Promise<Estabelecimento | null> => {
   const { data, error } = await db()
     .from("estabelecimentos")
-    .select("id, slug, nome, slogan, instagram, whatsapp, link_avaliacao, meta_fidelidade, premio, cardapio, logo_path, foto_path")
+    .select("id, slug, nome, slogan, instagram, whatsapp, link_avaliacao, link_cardapio, meta_fidelidade, premio, cardapio, logo_path, foto_path")
     .eq("slug", slug)
     .eq("ativo", true)
     .maybeSingle();

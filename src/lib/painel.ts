@@ -75,6 +75,10 @@ export function lerAjustes(campos: Record<string, string>) {
   if (link && !(URL.canParse(link) && new URL(link).protocol === "https:"))
     return erro("O link de avaliação precisa começar com https://");
 
+  const menu = v("link_cardapio");
+  if (menu && !(menu.length <= 500 && URL.canParse(menu) && new URL(menu).protocol === "https:"))
+    return erro("O link do cardápio precisa começar com https://");
+
   const meta = Number(v("meta_fidelidade"));
   if (!Number.isInteger(meta) || meta < 1 || meta > 50) return erro("A meta vai de 1 a 50 visitas.");
   const premio = v("premio");
@@ -108,6 +112,7 @@ export function lerAjustes(campos: Record<string, string>) {
         instagram: instagram || null,
         whatsapp,
         link_avaliacao: link || null,
+        link_cardapio: menu ? new URL(menu).href : null,
         meta_fidelidade: meta,
         premio,
         cardapio,

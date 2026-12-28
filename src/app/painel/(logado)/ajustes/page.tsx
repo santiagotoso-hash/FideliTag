@@ -12,7 +12,7 @@ export default async function Ajustes() {
   const { banco } = await exigirEstabelecimento();
   const { data, error } = await banco
     .from("estabelecimentos")
-    .select("nome, slogan, instagram, whatsapp, link_avaliacao, meta_fidelidade, premio, cardapio, logo_path, foto_path, horarios")
+    .select("nome, slogan, instagram, whatsapp, link_avaliacao, link_cardapio, meta_fidelidade, premio, cardapio, logo_path, foto_path, horarios")
     .single();
   if (error) throw error;
   return (

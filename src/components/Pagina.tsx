@@ -29,6 +29,21 @@ export default function Pagina({ estabelecimento: e, cliente, local, chaveiro, l
   const onde = local?.tipo === "mesa" ? `na mesa ${local.numero} do` : local?.tipo === "balcao" ? "no balcão do" : "no";
   const mensagem = `Olá! Estou ${onde} ${e.nome}.`;
   const fechar = () => setFolha(null);
+  const iconeCardapio = (
+    <>
+      <span className="ic" style={{ background: "#1a1414" }}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z" />
+          <path d="M8 9h8M8 13h8M8 17h5" />
+        </svg>
+      </span>
+      <span>
+        <b>Cardápio</b>
+        <small>Petiscos, pratos e bebidas</small>
+      </span>
+      <span className="go">›</span>
+    </>
+  );
 
   return (
     <div className="wrap">
@@ -73,19 +88,15 @@ export default function Pagina({ estabelecimento: e, cliente, local, chaveiro, l
       )}
 
       <nav className="acts" aria-label="Ações">
-        <button className="btn main" onClick={() => setFolha("cardapio")}>
-          <span className="ic" style={{ background: "#1a1414" }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z" />
-              <path d="M8 9h8M8 13h8M8 17h5" />
-            </svg>
-          </span>
-          <span>
-            <b>Cardápio</b>
-            <small>Petiscos, pratos e bebidas</small>
-          </span>
-          <span className="go">›</span>
-        </button>
+        {e.link_cardapio ? (
+          <a className="btn main" href={e.link_cardapio} target="_blank" rel="noopener">
+            {iconeCardapio}
+          </a>
+        ) : (
+          <button className="btn main" onClick={() => setFolha("cardapio")}>
+            {iconeCardapio}
+          </button>
+        )}
 
         <button className="btn" onClick={() => (cliente ? setFolha("fidelidade") : setPortaAberta(true))}>
           <span className="ic" style={{ background: "var(--red)" }}>

@@ -19,6 +19,7 @@ export default function FormAjustes({ parte, atual }: Props) {
     // Sem o 55, como o dono costuma digitar.
     whatsapp: atual.whatsapp?.replace(/^55/, "") ?? "",
     link_avaliacao: atual.link_avaliacao ?? "",
+    link_cardapio: atual.link_cardapio ?? "",
     meta_fidelidade: String(atual.meta_fidelidade),
     premio: atual.premio,
   });
@@ -71,6 +72,12 @@ export default function FormAjustes({ parte, atual }: Props) {
       </div>
 
       <h2>Cardápio</h2>
+      <div className="caixa campos">
+        {campo("link_cardapio", "Já tem cardápio online? Cole o link (opcional)", { type: "url", placeholder: "https://…" })}
+        <p className="suave">
+          Com o link preenchido, o botão “Cardápio” abre o seu site e os itens abaixo não aparecem para o cliente. Apague o link para voltar ao cardápio daqui.
+        </p>
+      </div>
       <input type="hidden" name="cardapio" value={JSON.stringify(cardapio)} />
       {cardapio.map((categoria, c) => (
         <fieldset className="caixa categoria" key={c}>

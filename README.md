@@ -55,6 +55,8 @@ Produto da **LitoCode** para bares e restaurantes: o cliente encosta o celular n
 
 Precisa de Node 24 e Docker Desktop aberto.
 
+O Docker só é usado **no computador de desenvolvimento**: o `npm run db:start` sobe nele o Supabase local (Postgres, login, arquivos, API e Studio), cada parte num container. O site publicado não depende dele, pois roda na Vercel com o Supabase na nuvem.
+
 ```bash
 npm install
 npm run db:start          # primeira vez baixa as imagens; aplica as migrações e o seed
@@ -72,7 +74,7 @@ npm run dev               # http://localhost:3000
 | `npm run db:reset` | **apaga** o banco local e recria com o seed |
 | `npx supabase migration up` | aplica só as migrações novas, sem apagar dados |
 
-O Supabase Studio local fica em <http://localhost:54323>.
+O Supabase Studio local fica em <http://localhost:54323>. Para usar o pgAdmin no lugar dele: host `127.0.0.1`, porta `54322`, banco, usuário e senha `postgres`. Mudança de estrutura vai sempre em arquivo de migração; o que for alterado à mão não chega à produção e se perde no `db:reset`.
 
 Exemplos com os dados do seed (restaurante `boteco-ventania`):
 
@@ -174,6 +176,8 @@ O link do chaveiro **não prova nada sozinho**: cria um pedido que vale 5 minuto
 - Cartela completa gera um código de 4 dígitos para o resgate.
 - **Carimbo automático** (opcional, por restaurante): nasce na hora ao encostar no chaveiro. Risco: quem ler o link carimba de qualquer lugar, uma vez por dia. O código digitado continua exigindo aprovação.
 
+A tela de quem pediu o carimbo mostra a logo da casa e anima o carimbo novo quando o garçom aprova.
+
 Quando um cliente completa a cartela, dono e supervisores veem uma faixa amarela no painel (atualizada a cada 20 s) e a lista em **Avisos**.
 
 ## Painel do dono
@@ -182,7 +186,7 @@ Quando um cliente completa a cartela, dono e supervisores veem uma faixa amarela
 |---|---|
 | Visão geral | aniversariantes da semana e toques por mesa e horário |
 | Fila | só com o módulo ligado |
-| Clientes | promoções, lista, exportação em CSV e junção de duplicados |
+| Clientes | promoções, lista com as datas das visitas, exportação em CSV e junção de duplicados |
 | Carimbos | pedidos, resgate e relatório |
 | Avisos | cartelas completadas |
 | Equipe | garçons, PINs e chaveiros |
@@ -193,7 +197,9 @@ Quando um cliente completa a cartela, dono e supervisores veem uma faixa amarela
 
 Dono e supervisores têm o mesmo poder. O banco (RLS) limita cada login ao próprio restaurante.
 
-**Promoções:** cada uma tem título, imagem e texto, e é enviada a quem aceitou receber, manualmente ou pela API.
+**Promoções:** cada uma tem título, imagem e texto, e é enviada a quem aceitou receber, manualmente ou pela API. A caixa de aceite **já vem marcada** no cadastro e na entrada da fila; quem não quiser desmarca.
+
+**Visitas:** um dia conta como visita quando o cliente encosta o celular (ou lê o QR code) já reconhecido, ou quando senta vindo da fila. Os dois no mesmo dia contam uma vez. Toque no número de visitas para ver as datas, que também saem no CSV.
 
 **Duplicados:** o cliente é identificado pelo WhatsApp. Cadastros com o mesmo primeiro nome e aniversário aparecem como possíveis duplicados; ao juntar, visitas, carimbos, resgates, aparelhos e fila passam para o escolhido e os outros são apagados (irreversível, com registro em `juncoes_clientes`).
 
@@ -221,9 +227,9 @@ Lista de espera com aviso no celular. Vem **desligada**; só o superadmin liga. 
 ### Como funciona
 
 1. O funcionário **abre a fila** (ela começa fechada).
-2. O cliente informa nome, WhatsApp, aniversário (dia e mês) e quantidade de pessoas.
-3. A recepção **confirma** (ou recusa) o pedido. Só então o grupo aparece na fila, na ordem em que se inscreveu, e o cliente vê a posição. Quem a recepção cadastra entra direto.
-4. O funcionário **chama**. O celular toca, vibra e mostra a contagem do prazo, com os botões **Estou indo** e **Desistir**.
+2. A tela de entrada mostra quantas mesas estão na frente (só os grupos já confirmados e ainda não chamados). O cliente informa nome, WhatsApp, aniversário (dia e mês) e quantidade de pessoas.
+3. A recepção **confirma** (ou recusa) o pedido. Só então o grupo aparece na fila, na ordem em que se inscreveu, e o cliente vê a posição (o primeiro vê **Você é o próximo!**). Quem a recepção cadastra entra direto.
+4. O funcionário **chama**. O celular toca, vibra e mostra a contagem do prazo, com os botões **Estou indo** e **Desistir**. Depois de **Estou indo**, a tela fica verde.
 5. O funcionário marca **Chegou**, **+tempo** (uma vez por chamada), **Não veio** ou **Remover**, com **Desfazer** por alguns segundos.
 
 ### Regras
@@ -234,6 +240,7 @@ Lista de espera com aviso no celular. Vem **desligada**; só o superadmin liga. 
 - "Mesa para quantas pessoas?" destaca o primeiro grupo que cabe; quem chama é o funcionário.
 - Quem está sem celular é cadastrado pelo funcionário, com WhatsApp opcional.
 - Fila fechada não aceita entradas, mas quem está continua. **Encerrar todos** limpa a fila.
+- Na tela da recepção, os cartões deslizam quando a lista muda; em telas largas (tablet) ficam em duas colunas.
 - No painel, o chamado aparece como **Visto**, **Está vindo** ou **Sem sinal** (sem confirmação em cerca de 15 s).
 
 ### Configurações
@@ -296,5 +303,6 @@ Variáveis dos modelos da Meta, em ordem: promoção {{1}} nome, {{2}} mensagem,
 - UID e contador vão em texto aberto: quem souber o UID consegue montar um link falso. A NTAG213 não assina o link (a NTAG 424 DNA assina). Um contador falso muito alto trava a tag até alguém zerar `tags.ultimo_contador`.
 - Sem confirmação por código, quem digitar o número de outra pessoa no cadastro da fidelidade é reconhecido como ela.
 - Falta limite de tentativas no cadastro da fidelidade.
+- A caixa de promoções pré-marcada em geral **não vale como consentimento pela LGPD**. Vale incluir esse ponto na revisão jurídica.
 - Falta a revisão jurídica da política de privacidade, incluindo por quanto tempo guardar os nomes da fila (hoje não há prazo).
-- Falta testar a fila no Chrome do Android e no Safari do iPhone, pelo site publicado.
+- Falta testar a fila e a fidelidade no Chrome do Android e no Safari do iPhone, pelo site publicado, incluindo o chaveiro NFC de verdade.

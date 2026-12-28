@@ -48,6 +48,8 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
   const [desfazer, setDesfazer] = useState<{ id: string; texto: string } | null>(null);
   const [mantidos, setMantidos] = useState<string[]>([]);
   const [ocupados, setOcupados] = useState<string[]>([]);
+  // Chamar, descer e remover pedem confirmação. A chave leva o status: se o grupo mudar, a pergunta some.
+  const [pergunta, setPergunta] = useState<{ chave: string; acao: string } | null>(null);
   const lista = useRef<HTMLDivElement>(null);
   const posicoes = useRef(new Map<string, { x: number; y: number }>());
   const ordem = useRef("");
@@ -157,6 +159,35 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
     if ((await enviar({ acao, id: g.id }, g.id)) && DESFAZIVEIS[acao]) setDesfazer({ id: g.id, texto: `${g.nome}: ${DESFAZIVEIS[acao]}` });
   };
 
+  const perguntar = (g: Grupo, acao: string) => setPergunta({ chave: `${g.id}:${g.status}`, acao });
+
+  /** Toma o lugar dos botões do cartão. O "Sim" fica do lado oposto ao toque que abriu, para um toque duplo não passar. */
+  const confirmacao = (g: Grupo) => {
+    if (pergunta?.chave !== `${g.id}:${g.status}`) return null;
+    const { acao } = pergunta;
+    const recusa = acao === "remover" && g.status === "pendente";
+    const texto = recusa ? `Recusar ${g.nome}?` : acao === "chamar" ? `Chamar ${g.nome}?` : acao === "descer" ? `Descer ${g.nome} uma posição?` : `Remover ${g.nome} da fila?`;
+    const sim = recusa ? "Sim, recusar" : acao === "chamar" ? "Sim, chamar" : acao === "descer" ? "Sim, descer" : "Sim, remover";
+    return (
+      <div className="confirma" role="alertdialog" aria-label={texto}>
+        <p>{texto}</p>
+        <div className={acao === "remover" ? "acoes invertida" : "acoes"}>
+          <button onClick={() => setPergunta(null)}>Voltar</button>
+          <button
+            className={acao === "remover" ? "perigo" : "ir"}
+            disabled={ocupados.includes(g.id)}
+            onClick={() => {
+              setPergunta(null);
+              agir(g, acao);
+            }}
+          >
+            {sim}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   const whatsapp = async (g: Grupo) => {
     // A janela abre já no toque; depois da resposta o navegador bloquearia.
     const janela = window.open("", "_blank");
@@ -248,14 +279,16 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
           <p>
             {pessoasDe(g.pessoas)} · pediu há {Math.max(0, Math.floor((agora - Date.parse(g.entrou_em)) / 60_000))} min
           </p>
+          {confirmacao(g) ?? (
           <div className="acoes">
             <button className="ir" disabled={ocupados.includes(g.id)} onClick={() => agir(g, "confirmar")}>
               Confirmar
             </button>
-            <button className="tirar" disabled={ocupados.includes(g.id)} onClick={() => agir(g, "remover")}>
+            <button className="tirar" disabled={ocupados.includes(g.id)} onClick={() => perguntar(g, "remover")}>
               Recusar
             </button>
           </div>
+          )}
         </article>
       ))}
       </div>
@@ -300,6 +333,7 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
                 </button>
               </div>
             )}
+            {confirmacao(g) ?? (
             <div className={chamado ? "acoes chamada" : podeDescer ? "acoes tres" : "acoes"}>
               {chamado ? (
                 <>
@@ -319,19 +353,20 @@ export default function PainelFila({ slug, como, qr }: { slug: string; como: "ga
                   )}
                 </>
               ) : (
-                <button className="ir" disabled={ocupados.includes(g.id)} onClick={() => agir(g, "chamar")}>
+                <button className="ir" disabled={ocupados.includes(g.id)} onClick={() => perguntar(g, "chamar")}>
                   Chamar
                 </button>
               )}
               {podeDescer && (
-                <button disabled={ocupados.includes(g.id)} onClick={() => agir(g, "descer")}>
+                <button disabled={ocupados.includes(g.id)} onClick={() => perguntar(g, "descer")}>
                   Descer
                 </button>
               )}
-              <button className="tirar" disabled={ocupados.includes(g.id)} onClick={() => agir(g, "remover")}>
+              <button className="tirar" disabled={ocupados.includes(g.id)} onClick={() => perguntar(g, "remover")}>
                 Remover
               </button>
             </div>
+            )}
           </article>
         );
       })}

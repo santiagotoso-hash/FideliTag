@@ -202,3 +202,7 @@
 .painel .botoes button:active{transform:scale(.97)}
 @media (max-width:560px){.painel .resgate form input{flex-basis:100%}.painel .resgate form button,.painel .resgate .lista li button{width:100%}}
 .painel .acoes.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.painel .confirma p{margin:10px 0 0;font-weight:700}
+.painel .confirma .acoes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.painel .acoes .perigo{background:var(--red2);border-color:var(--red2);color:#fff}
+.painel .confirma .invertida button:first-child{order:1}
